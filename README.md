@@ -8,7 +8,7 @@ Investigate prepared networks, test repairs, and understand the packet-level evi
 
 ## What you can do
 
-- **Learn the foundations.** Eight lessons combine original explanations, diagrams, key terms, and retryable questions.
+- **Learn the foundations.** Nine lessons combine original explanations, diagrams, key terms, and retryable questions.
 - **Follow a packet.** Step through ARP, switching, and routing. Inspect Ethernet, ARP, IPv4, and ICMP fields, hexadecimal bytes, TTL changes, and calculated checksums.
 - **Understand route selection.** Select a router to compare matching prefixes, next hops and interfaces. Try isolated overlapping-route examples and inspect the winning prefix in binary.
 - **Troubleshoot a network.** Diagnose a missing gateway, a disconnected cable, or an expired TTL; choose a repair and inspect the simulator's result.
@@ -19,16 +19,17 @@ The interface includes keyboard controls, visible focus, reduced-motion support,
 
 ## Curriculum
 
-| Lesson               | Main idea                                                    |
-| -------------------- | ------------------------------------------------------------ |
-| Network Basics       | Devices, local networks, the internet, and service roles     |
-| MAC vs IP            | Local delivery addresses versus IP endpoints                 |
-| Switches             | Source MAC learning and frame forwarding                     |
-| Routers              | Gateways, route selection, and TTL                           |
-| How a Packet Travels | Encapsulation and the journey across two networks            |
-| ARP                  | Resolving the local next hop's IPv4 address to a MAC address |
-| ICMP and Ping        | Echo requests, replies, and what a ping result can tell you  |
-| Subnetting           | Prefixes, network boundaries, host ranges, and /26 practice  |
+| Lesson                 | Main idea                                                        |
+| ---------------------- | ---------------------------------------------------------------- |
+| Network Basics         | Devices, local networks, the internet, and service roles         |
+| MAC vs IP              | Local delivery addresses versus IP endpoints                     |
+| Switches               | Source MAC learning and frame forwarding                         |
+| Routers                | Gateways, route selection, and TTL                               |
+| How a Packet Travels   | Encapsulation and the journey across two networks                |
+| ARP                    | Resolving the local next hop's IPv4 address to a MAC address     |
+| ICMP and Ping          | Echo requests, replies, and what a ping result can tell you      |
+| Subnetting             | Prefixes, network boundaries, host ranges, and /26 practice      |
+| Network Virtualization | Overlays, NVE/NVA, VXLAN, isolation, MTU, mobility, OVS and VPLS |
 
 Lesson content and its technical references are documented in [content sources](docs/content-sources.md). This checkout begins the professor-feedback transition toward troubleshooting. The public topology builder is retired; its terminal and configuration modules are retained internally for reuse in the next lab-framework unit. The live site changes only after an approved release.
 

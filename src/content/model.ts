@@ -7,6 +7,7 @@ export const lessonSlugs = [
   "arp",
   "icmp-ping",
   "subnetting",
+  "virtualization",
 ] as const;
 export type LessonSlug = (typeof lessonSlugs)[number];
 export interface QuizQuestion {
@@ -28,6 +29,7 @@ export interface Lesson {
   sections: {
     title: string;
     body: string[];
+    checkpoint?: { question: string; answer: string };
     callout?: { label: string; body: string };
   }[];
   concepts: { term: string; definition: string }[];
@@ -39,7 +41,10 @@ export interface Lesson {
     | "journey"
     | "arp"
     | "echo"
-    | "subnet";
+    | "subnet"
+    | "virtualization";
+  sourceNote?: string;
+  sources?: { title: string; url: string }[];
   quiz: QuizQuestion;
 }
 export function isLessonSlug(value: unknown): value is LessonSlug {

@@ -1,3 +1,4 @@
+import { VirtualizationDiagram } from "./virtualization-diagram";
 import {
   Laptop,
   Printer,
@@ -28,6 +29,7 @@ function Device({
   );
 }
 export function LessonDiagram({ type }: { type: Lesson["diagram"] }) {
+  if (type === "virtualization") return <VirtualizationDiagram />;
   if (type === "arp" || type === "echo" || type === "subnet")
     return <ProtocolDiagram type={type} />;
   if (type === "addresses")

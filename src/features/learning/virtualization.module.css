@@ -1,0 +1,93 @@
+.article {
+  overflow-wrap: anywhere;
+}
+.article :global(.quiz-actions) button {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+.figure {
+  overflow-wrap: anywhere;
+}
+.path {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.path li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  min-width: 0;
+}
+.path p {
+  font-size: 0.875rem;
+  margin: 0.65rem 0 0;
+}
+.packet {
+  padding: 1rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.headers {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 0;
+}
+.headers li {
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.headers li:last-child {
+  border-bottom: 0;
+}
+.headers span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.outline {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+}
+.outline ol {
+  margin-bottom: 0;
+  padding-left: 1.5rem;
+}
+.outline a {
+  display: inline-block;
+  padding: 0.5rem 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.checkpoint {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-block: 1.5rem;
+}
+.checkpoint summary {
+  padding-block: 0.5rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.sources li {
+  margin-block: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.sources a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 800px) {
+  .path {
+    grid-template-columns: 1fr;
+  }
+}

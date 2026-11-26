@@ -79,13 +79,15 @@ Apply the schema migrations in filename order:
    for the original five lessons.
 2. `supabase/migrations/202609280001_extend_lessons.sql` adds `arp`,
    `icmp-ping`, and `subnetting` to the permitted lesson slugs.
+3. `supabase/migrations/202611240001_virtualization_lesson.sql` adds
+   `virtualization` while retaining the earlier eight slugs.
 
 Together they provide:
 
 - One row per account and lesson, with a database timestamp.
 - A foreign key that removes completion rows when the corresponding Auth user
   is removed.
-- A constraint accepting only the eight current lesson slugs.
+- A constraint accepting only the nine current lesson slugs.
 - Authenticated select/insert grants with owner-only row policies.
 - No anonymous access and no client update/delete grants.
 
@@ -96,14 +98,15 @@ update permission. A normal upsert that updates conflicts is intentionally
 unsupported. Adding a lesson requires a new migration extending the slug
 constraint as well as a content update.
 
-For a new project, review and apply both migrations once, in that order, using
+For a new project, review and apply all three migrations once, in that order, using
 the project's SQL Editor or an established Supabase migration workflow. The
 first migration deliberately fails if the table already exists so an unrelated
 table is not silently reused.
 
 For an existing NetLearn project that already has the original table, apply
-only the unapplied `202609280001_extend_lessons.sql` migration before releasing
-the new lessons. It replaces the slug constraint in one atomic statement;
+only the unapplied migrations in filename order before releasing the new
+lessons. An eight-lesson database needs `202611240001_virtualization_lesson.sql`.
+Each extension replaces the slug constraint in one atomic statement;
 existing rows, completion timestamps, grants, and row policies remain intact.
 Do not drop the table, reset the database, or rerun the original CREATE TABLE
 migration. Guest progress keeps the existing `netlearn.progress.v1` format and

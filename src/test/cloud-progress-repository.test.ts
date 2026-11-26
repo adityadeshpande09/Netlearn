@@ -41,6 +41,7 @@ describe("Supabase progress adapter", () => {
         { lesson_slug: "network-basics" },
         { lesson_slug: "icmp-ping" },
         { lesson_slug: "arp" },
+        { lesson_slug: "virtualization" },
       ]),
     );
     expect(await repository.load("account-a")).toEqual([
@@ -48,6 +49,7 @@ describe("Supabase progress adapter", () => {
       "arp",
       "icmp-ping",
       "subnetting",
+      "virtualization",
     ]);
   });
 
@@ -55,7 +57,12 @@ describe("Supabase progress adapter", () => {
     const { repository, requests } = setup(
       async () => new Response(null, { status: 201 }),
     );
-    await repository.add("account-a", ["arp", "icmp-ping", "subnetting"]);
+    await repository.add("account-a", [
+      "arp",
+      "icmp-ping",
+      "subnetting",
+      "virtualization",
+    ]);
     expect(requests).toHaveLength(1);
     expect(requests[0]!.headers.get("Prefer")).toContain(
       "resolution=ignore-duplicates",
@@ -64,6 +71,7 @@ describe("Supabase progress adapter", () => {
       { user_id: "account-a", lesson_slug: "arp" },
       { user_id: "account-a", lesson_slug: "icmp-ping" },
       { user_id: "account-a", lesson_slug: "subnetting" },
+      { user_id: "account-a", lesson_slug: "virtualization" },
     ]);
   });
 

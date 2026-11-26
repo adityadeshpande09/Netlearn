@@ -33,7 +33,8 @@ step. Enable accounts only after validating the intended Supabase project.
    password in the owner's password manager, outside the repository.
 2. Apply the unapplied migrations in filename order: first
    `202609150001_lesson_completions.sql`, then
-   `202609280001_extend_lessons.sql` for the eight-lesson curriculum. Do not
+   `202609280001_extend_lessons.sql`, then
+   `202611240001_virtualization_lesson.sql` for the nine-lesson curriculum. Do not
    rerun applied migrations or reset an existing database. Run
    `supabase/verify-setup.sql` in the same project's SQL Editor and investigate
    every failed check. See [account setup](accounts-setup.md) for upgrade details.
@@ -122,3 +123,10 @@ browser; account authentication and lesson completion use Supabase.
 
 For a local preview: `pnpm build`, then
 `pnpm start --hostname 127.0.0.1 --port 3000`. Do not start two servers on one port.
+
+## November 26 release
+
+The virtualization lesson ships with Next.js and eslint-config-next 16.4.5,
+following the [November security release](https://nextjs.org/blog/november-2026-security-release).
+The production site remains in guest mode. Apply the virtualization completion
+migration and verify real account delivery/synchronization before enabling sign-in.

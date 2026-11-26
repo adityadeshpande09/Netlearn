@@ -99,3 +99,30 @@ error-packet simulation is implied by these content additions.
 - [traceroute(8)](https://man7.org/linux/man-pages/man8/traceroute.8.html): TTL probes and the ICMP option.
 
 The terminal labels its reduced simulation explicitly; it is not evidence of executing Linux commands on a real network.
+
+## Network Virtualization — November 24, 2026
+
+Course basis: the user-provided CSC 577 SNM “Topic 08 - virtualization” slides,
+62 PDF pages. Pages 4–12 frame properties, mechanisms and stakeholders; 13–36
+cover datacenter requirements, NVE/NVA roles and forwarding/control state;
+37–50 compare encapsulations and captures; 51–59 cover OVS and VPLS.
+Text extraction and inspection of key diagram pages informed original lesson
+prose and HTML diagrams. The PDF, screenshots, personal/job material and course
+administrative notes are not redistributed or placed in the repository.
+
+Public cross-checks: [RFC 7364](https://www.rfc-editor.org/rfc/rfc7364.html),
+[RFC 7365](https://www.rfc-editor.org/rfc/rfc7365.html),
+[RFC 7348](https://www.rfc-editor.org/rfc/rfc7348.html),
+[RFC 8926](https://www.rfc-editor.org/rfc/rfc8926.html),
+[OVS documentation](https://docs.openvswitch.org/en/latest/intro/what-is-ovs/),
+[RFC 4761](https://www.rfc-editor.org/rfc/rfc4761.html),
+[RFC 4762](https://www.rfc-editor.org/rfc/rfc4762.html) and
+[RFC 8365](https://www.rfc-editor.org/rfc/rfc8365.html).
+
+The lesson distinguishes identifiers from authorization/encryption, NVA roles
+from a mandatory single controller, VPLS signaling alternatives, and L2 transport
+from tenant routing. It avoids repeating dated job claims, vendor-specific table
+size generalizations or describing Geneve metadata as inherently covert.
+The original MTU example explicitly counts untagged inner Ethernet, outer IPv4
+without options, UDP and VXLAN; FCS is excluded. Documentation-range VTEP IPs
+are illustrative. No live VXLAN, EVPN, OVS or VM-migration simulation is claimed.

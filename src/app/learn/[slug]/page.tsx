@@ -1,3 +1,4 @@
+import lessonStyles from "@/features/learning/virtualization.module.css";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -39,7 +40,7 @@ export default async function LessonPage({
   return (
     <main id="main-content" tabIndex={-1} className="lesson-layout page-width">
       <LessonSidebar lessons={summaries} active={lesson.slug} />
-      <article className="lesson-article">
+      <article className={`lesson-article ${lessonStyles.article}`}>
         <header className="lesson-heading">
           <p className="eyebrow">
             LESSON {String(lesson.order).padStart(2, "0")} /{" "}
@@ -65,14 +66,44 @@ export default async function LessonPage({
             ))}
           </ul>
         </section>
+        {lesson.sections.length > 6 && (
+          <nav className={lessonStyles.outline} aria-label="In this lesson">
+            <h2>Read in sections</h2>
+            <p>
+              This longer lesson is split into topics. Review questions help you
+              check your reasoning; the final quiz records completion.
+            </p>
+            <ol>
+              {lesson.sections.map((section, index) => (
+                <li key={section.title}>
+                  <a href={`#lesson-section-${index + 1}`}>
+                    {section.title.replace(/^\d+\. /, "")}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
         <LessonDiagram type={lesson.diagram} />
         <div className="lesson-body">
-          {lesson.sections.map((section) => (
+          {lesson.sections.map((section, index) => (
             <section key={section.title}>
-              <h2>{section.title}</h2>
+              <h2 id={`lesson-section-${index + 1}`} tabIndex={-1}>
+                {section.title}
+              </h2>
               {section.body.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
+              {section.checkpoint && (
+                <aside className={lessonStyles.checkpoint}>
+                  <strong>Pause and explain</strong>
+                  <p>{section.checkpoint.question}</p>
+                  <details>
+                    <summary>Compare your reasoning</summary>
+                    <p>{section.checkpoint.answer}</p>
+                  </details>
+                </aside>
+              )}
               {section.callout && (
                 <aside className="lesson-callout">
                   <Info size={19} />
@@ -86,7 +117,7 @@ export default async function LessonPage({
           ))}
         </div>
         <section className="lesson-glossary" aria-labelledby="glossary-heading">
-          <p className="eyebrow">THREE THINGS TO TAKE WITH YOU</p>
+          <p className="eyebrow">KEY TERMS TO TAKE WITH YOU</p>
           <h2 id="glossary-heading">The words behind the idea.</h2>
           <dl>
             {lesson.concepts.map((concept) => (
@@ -97,10 +128,32 @@ export default async function LessonPage({
             ))}
           </dl>
         </section>
+        {lesson.sources && (
+          <section
+            className={lessonStyles.sources}
+            aria-labelledby="lesson-sources"
+          >
+            <h2 id="lesson-sources">Sources and further reading</h2>
+            {lesson.sourceNote && <p>{lesson.sourceNote}</p>}
+            <ul>
+              {lesson.sources.map((source) => (
+                <li key={source.url}>
+                  <a href={source.url}>{source.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <aside className="lesson-callout">
           <Info size={19} />
           <div>
             <strong>Put the idea to work</strong>
+            {lesson.slug === "virtualization" && (
+              <p>
+                The tools below explain the underlying Ethernet, ARP and IPv4
+                behavior. They do not simulate overlay tunnels.
+              </p>
+            )}
             <p>
               {lesson.slug === "mac-vs-ip" || lesson.slug === "subnetting" ? (
                 <Link href="/tools/subnet">

@@ -105,14 +105,14 @@ checks as (
     ),
     'user_id references auth.users(id), ON DELETE CASCADE, ON UPDATE NO ACTION.'
   union all
-  select 5, 'Exactly the eight supported lesson slugs',
+  select 5, 'Exactly the nine supported lesson slugs',
     exists (
       select 1 from constraints_found
       where contype = 'c' and convalidated and not connoinherit
         and check_expression =
-          $expr$(lesson_slug=ANY(ARRAY['network-basics'::text,'mac-vs-ip'::text,'switches'::text,'routers'::text,'packet-travel'::text,'arp'::text,'icmp-ping'::text,'subnetting'::text]))$expr$
+          $expr$(lesson_slug=ANY(ARRAY['network-basics'::text,'mac-vs-ip'::text,'switches'::text,'routers'::text,'packet-travel'::text,'arp'::text,'icmp-ping'::text,'subnetting'::text,'virtualization'::text]))$expr$
     ),
-    'A validated CHECK permits only network-basics, mac-vs-ip, switches, routers, packet-travel, arp, icmp-ping, subnetting.'
+    'A validated CHECK permits only network-basics, mac-vs-ip, switches, routers, packet-travel, arp, icmp-ping, subnetting, virtualization.'
   union all
   select 6, 'Row level security enabled',
     (select relrowsecurity from target),

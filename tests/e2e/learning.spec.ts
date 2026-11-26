@@ -84,7 +84,7 @@ test("the original five completions are retained when continuing with ARP", asyn
     );
   }, original);
   await page.reload();
-  await expect(page.getByText("5 of 8 lessons completed")).toBeVisible();
+  await expect(page.getByText("5 of 9 lessons completed")).toBeVisible();
   await page.getByRole("link", { name: "Continue learning" }).click();
   await expect(page).toHaveURL("/learn/arp");
   const quiz = lessons.find((lesson) => lesson.slug === "arp")!.quiz;
@@ -104,7 +104,7 @@ test("the original five completions are retained when continuing with ARP", asyn
     ),
   ).toEqual({ version: 1, completed: [...original, "arp"] });
   await page.goto("/learn");
-  await expect(page.getByText("6 of 8 lessons completed")).toBeVisible();
+  await expect(page.getByText("6 of 9 lessons completed")).toBeVisible();
 });
 
 for (const [slug, tool] of [

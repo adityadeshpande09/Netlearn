@@ -1,3 +1,4 @@
+import { virtualizationLesson } from "./virtualization-lesson";
 import type { Lesson } from "./model";
 import { nextLessons } from "./next-lessons";
 export const lessons: Lesson[] = [
@@ -414,6 +415,7 @@ export const lessons: Lesson[] = [
     },
   },
   ...nextLessons,
+  virtualizationLesson,
 ];
 export function getLesson(slug: string) {
   return lessons.find((lesson) => lesson.slug === slug);

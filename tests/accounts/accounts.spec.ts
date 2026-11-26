@@ -169,35 +169,39 @@ test("sign-in imports guest progress only on request and sign-out restores the g
     ),
   ).toEqual({ version: 1, completed: ["routers"] });
 });
-test("an account retains its earlier progress when completing the new ICMP lesson", async ({
-  page,
-  context,
-}) => {
-  const state = await mockAccounts(context);
-  await page.goto("/account");
-  await signIn(page);
-  await expect(page.getByRole("progressbar")).toHaveAttribute("max", "8");
-  await page.goto("/learn/icmp-ping");
-  const quiz = lessons.find((lesson) => lesson.slug === "icmp-ping")!.quiz;
-  const correct = quiz.options.find(
-    (option) => option.id === quiz.correctOptionId,
-  )!;
-  await page.getByRole("radio", { name: correct.text, exact: true }).check();
-  await page.getByRole("button", { name: "Check my answer" }).click();
-  await expect(
-    page.getByText("Progress synced to your account."),
-  ).toBeVisible();
-  expect(state.writes).toEqual([{ user_id: userA, lesson_slug: "icmp-ping" }]);
-  expect(state.rows.get(userA)).toEqual(
-    new Set(["network-basics", "icmp-ping"]),
-  );
-  await page.goto("/learn");
-  await page.reload();
-  await expect(page.getByText("2 of 8 lessons completed")).toBeVisible();
-  expect(
-    await page.evaluate(() => localStorage.getItem("netlearn.progress.v1")),
-  ).toBeNull();
-});
+for (const slug of ["icmp-ping", "virtualization"] as const) {
+  test(`an account retains earlier progress when completing ${slug}`, async ({
+    page,
+    context,
+  }) => {
+    const state = await mockAccounts(context);
+    await page.goto("/account");
+    await signIn(page);
+    await expect(page.getByRole("progressbar")).toHaveAttribute(
+      "max",
+      String(lessons.length),
+    );
+    await page.goto(`/learn/${slug}`);
+    const quiz = lessons.find((lesson) => lesson.slug === slug)!.quiz;
+    const correct = quiz.options.find(
+      (option) => option.id === quiz.correctOptionId,
+    )!;
+    await page.getByRole("radio", { name: correct.text, exact: true }).check();
+    await page.getByRole("button", { name: "Check my answer" }).click();
+    await expect(
+      page.getByText("Progress synced to your account."),
+    ).toBeVisible();
+    expect(state.writes).toEqual([{ user_id: userA, lesson_slug: slug }]);
+    expect(state.rows.get(userA)).toEqual(new Set(["network-basics", slug]));
+    await page.goto("/learn");
+    await page.reload();
+    await expect(page.getByText("2 of 9 lessons completed")).toBeVisible();
+    expect(
+      await page.evaluate(() => localStorage.getItem("netlearn.progress.v1")),
+    ).toBeNull();
+  });
+}
+
 test("switching accounts does not carry over the previous learner's completion", async ({
   page,
   context,

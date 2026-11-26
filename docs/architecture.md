@@ -10,11 +10,11 @@ retained code, not currently accessible features. Existing browser saves are not
 deleted. React Flow, networking logic and shared inspectors remain in use.
 See [the staged implementation plan](professor-feedback-plan.md).
 
-The app combines eight original lessons, local progress, and interactive teaching tools, including guided troubleshooting. It has fourteen public content routes, a legacy Playground redirect, and custom 404 recovery. Supabase optionally provides email-code authentication and account lesson progress; guest learning works without it.
+The app combines nine original lessons, local progress, and interactive teaching tools, including guided troubleshooting. It has fifteen public content routes, a legacy Playground redirect, and custom 404 recovery. Supabase optionally provides email-code authentication and account lesson progress; guest learning works without it.
 
 ## Stack and rendering
 
-Next.js 16.3.4 App Router, React/React DOM 19.2.8, strict TypeScript, Tailwind CSS 4, Motion 13.2.0, Lucide React 1.43.0, and @xyflow/react 12.11.6. The pnpm lockfile records exact resolved dependencies. Node 22.21.1 and pnpm 11.19.0 are the validated local runtime.
+Next.js 16.4.5 App Router, React/React DOM 19.2.8, strict TypeScript, Tailwind CSS 4, Motion 13.2.0, Lucide React 1.43.0, and @xyflow/react 12.11.6. The pnpm lockfile records exact resolved dependencies. Node 22.21.1 and pnpm 11.19.0 are the validated local runtime.
 
 Pages and layout are Server Components. Lesson prose stays on the server; client components receive just the data their interactions need. All current pages prerender. The React Flow canvas is loaded through next/dynamic with ssr:false inside a client component. Lightweight topology positions and types live separately so importing the Playground does not eagerly load the canvas library.
 
@@ -132,3 +132,14 @@ refreshes the device editor, and recalculates the simulation. Terminal repairs
 retain histories but clear all diagnostic snapshots. External topology changes
 increment a separate terminal revision and reset sessions. Unapplied editor
 drafts block terminal mutations so they cannot be silently overwritten.
+
+## Detailed virtualization lesson
+
+The ninth lesson is isolated in `content/virtualization-lesson.ts`: 13 sections,
+four optional reasoning checkpoints, six glossary terms and a completion quiz.
+The shared typed model adds optional checkpoints and source links. Long lessons
+receive an anchored outline; original short lessons retain their content and quiz
+flow. The virtualization diagram is server-rendered semantic HTML with responsive
+CSS. It is explanatory, not an extension of the packet simulation engine.
+Guest progress retains version 1; account progress requires the additive
+`202611240001_virtualization_lesson.sql` constraint migration before release.

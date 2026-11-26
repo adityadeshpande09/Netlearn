@@ -32,8 +32,9 @@ export function LearningDashboard({ lessons }: { lessons: LessonSummary[] }) {
           <p className="eyebrow">LEARNING PATH</p>
           <h1>Your networking journey.</h1>
           <p>
-            Start with the basics, then try ARP, ping, and subnetting. Each
-            lesson includes a diagram and a question to try.
+            Start with the basics, then explore ARP, ping, subnetting and
+            network virtualization. Each lesson includes a diagram and a
+            question to try.
           </p>
         </div>
         <span className="course-pill">

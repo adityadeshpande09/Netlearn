@@ -97,13 +97,14 @@ select lives_ok(
   $$insert into public.lesson_completions (user_id, lesson_slug) values
     ('10000000-0000-4000-8000-000000000001', 'arp'),
     ('10000000-0000-4000-8000-000000000001', 'icmp-ping'),
-    ('10000000-0000-4000-8000-000000000001', 'subnetting')
+    ('10000000-0000-4000-8000-000000000001', 'subnetting'),
+    ('10000000-0000-4000-8000-000000000001', 'virtualization')
     on conflict (user_id, lesson_slug) do nothing$$,
   'Account A can complete each newly added lesson'
 );
 select results_eq(
   $$select lesson_slug from public.lesson_completions order by lesson_slug$$,
-  $$values ('arp'::text), ('icmp-ping'::text), ('network-basics'::text), ('subnetting'::text)$$,
+  $$values ('arp'::text), ('icmp-ping'::text), ('network-basics'::text), ('subnetting'::text), ('virtualization'::text)$$,
   'New lesson completions coexist with the original completion'
 );
 select is(
@@ -218,8 +219,8 @@ select is(
       '10000000-0000-4000-8000-000000000001',
       '10000000-0000-4000-8000-000000000002'
     )),
-  6::bigint,
-  'Denied writes and ignored duplicates left the six expected rows'
+  7::bigint,
+  'Denied writes and ignored duplicates left the seven expected rows'
 );
 select lives_ok(
   $$delete from auth.users where id = '10000000-0000-4000-8000-000000000001'$$,

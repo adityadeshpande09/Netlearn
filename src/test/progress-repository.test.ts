@@ -43,6 +43,34 @@ describe("versioned browser progress", () => {
       completed: [...original, "arp", "icmp-ping", "subnetting"],
     });
   });
+  it("retains the eight earlier completions when virtualization is added", () => {
+    const original = [
+      "network-basics",
+      "mac-vs-ip",
+      "switches",
+      "routers",
+      "packet-travel",
+      "arp",
+      "icmp-ping",
+      "subnetting",
+    ];
+    let stored = JSON.stringify({ version: 1, completed: original });
+    const repository = createProgressRepository({
+      getItem: () => stored,
+      setItem: (_key, value) => {
+        stored = value;
+      },
+    });
+    expect(repository.load().completed).toEqual(original);
+    expect(
+      repository.save([...repository.load().completed, "virtualization"]),
+    ).toBe(true);
+    expect(repository.load().completed).toEqual([
+      ...original,
+      "virtualization",
+    ]);
+    expect(JSON.parse(stored).version).toBe(1);
+  });
   it("starts empty and normalizes duplicate, unknown, and out-of-order lesson IDs", () => {
     expect(decodeProgress(null)).toEqual({
       completed: [],
