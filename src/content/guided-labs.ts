@@ -125,4 +125,39 @@ export const guidedLabs: readonly GuidedLab[] = [
       },
     ],
   },
+  {
+    id: "return-route",
+    title: "04 · The request arrives, but the reply cannot return",
+    objective:
+      "Restore a complete ping from PC-A to PC-B. Outward delivery alone does not prove that the return path works.",
+    investigation:
+      "Follow the request to PC-B, then inspect the first return-path decision. Compare PC-B's subnet and gateway with the reply's destination IP.",
+    hints: [
+      "The request reaches 10.0.0.20. Its echo reply is addressed to 192.168.1.10, which is outside PC-B's /24 subnet.",
+      "PC-B needs a default route via its local router interface, 10.0.0.1. A cached MAC address cannot replace a missing IP route.",
+    ],
+    choices: [
+      {
+        id: "return-gateway",
+        label: "Set PC-B’s gateway to 10.0.0.1",
+        repair: { kind: "return-gateway", address: "10.0.0.1" },
+        explanation:
+          "PC-B can send its reply to the local gateway. Router R1 independently selects its connected route back to PC-A.",
+      },
+      {
+        id: "remote-return-gateway",
+        label: "Set PC-B’s gateway to 192.168.1.1",
+        repair: { kind: "return-gateway", address: "192.168.1.1" },
+        explanation:
+          "This address is outside PC-B's local subnet. The reply needs a gateway on 10.0.0.0/24.",
+      },
+      {
+        id: "more-ttl",
+        label: "Raise the starting TTL to 128",
+        repair: { kind: "ttl", value: 128 },
+        explanation:
+          "Changing the request's TTL does not add PC-B's missing default route. Replies start with their own TTL of 64.",
+      },
+    ],
+  },
 ];

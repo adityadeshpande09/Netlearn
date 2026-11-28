@@ -120,7 +120,7 @@ export const nextLessons: Lesson[] = [
         ],
         callout: {
           label: "What NetLearn currently simulates",
-          body: "Packet Journey models one ICMP echo request. Delivered means the request reached its destination; the simulator does not generate the echo reply, measure round-trip time, or send ICMP error packets.",
+          body: "Packet Journey starts in request-only mode. Choose Echo request and reply to follow the return path and test a modeled round trip. Reply packets start with TTL 64 in this model. NetLearn does not measure real round-trip time or generate ICMP error packets.",
         },
       },
     ],

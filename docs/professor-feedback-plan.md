@@ -4,23 +4,26 @@ Focus on diagnosis of prepared networks, guided packet explanations, and visual
 subnet partitioning. Keep Vercel and the current stack; no AWS migration.
 Each unit needs a separate review and owner approval before staging/committing.
 
-1. **Retire the public builder.** Remove navigation and promotional links;
+1. **Retire the public builder — deployed (`a0db588`).** Remove navigation and promotional links;
    permanently redirect `/playground` to `/labs/troubleshooting`. Emphasize labs
    without replacing the visual identity. Preserve saved browser data. Keep
    internal builder modules temporarily for extraction in unit 2. Retire only
    obsolete builder browser tests; retain domain/storage tests and move shared
    inspector tests to the remaining routes. React Flow remains required.
    Proposed commit: `Focus NetLearn on troubleshooting`.
-2. **Add a reusable investigation framework and first labs.** Define typed
+2. **Add a reusable investigation framework and first labs — release approved November 28.** Define typed
    objectives, initial topology/configuration, fault, diagnostics, supported
    repairs, connectivity criteria, hints and explanations outside React. Reuse
    the simulator, terminal engine, route lookup, canvas and inspectors. Replace
    repair-choice quizzes with inspect → diagnose → configure → verify controls.
    Start with wrong mask and gateway cases, including local versus remote ping;
-   then add static-route diagnosis. Verify return paths and show configuration
+   the owner then authorized four more before committing this unit. All six now
+   cover source/return gateways, masks, missing routes, unreachable next hops and
+   longest-prefix selection. They support applied configuration, shared terminal diagnostics, local/remote
+   round-trip verification, hints, change history and reset. Verify return paths and show configuration
    changes. Extract useful terminal/editor modules before deleting builder-only
-   code. Proposed commits: `Add hands-on troubleshooting labs`, then
-   `Add static route diagnosis`.
+   code. Router exercises expose guarded static-route forms and retain fixed
+   connected routes. Proposed commit: `Add hands-on troubleshooting labs`.
 3. **Add VLAN, trunk and interface-state labs.** Current types do not model these
    behaviors. Add explicit domain semantics and ARP/forwarding tests before any
    UI or state-derived `show` commands. No full IOS emulator or canned outputs.
@@ -41,5 +44,5 @@ Each unit needs a separate review and owner approval before staging/committing.
 Run format, lint, typecheck, unit tests, production build and applicable browser
 tests for every unit. Cover keyboard, reduced motion, narrow screens and enlarged
 text. Update teaching limits and sources as semantics change. Advertise only
-working functionality. Earlier uncommitted echo-reply/sharing work was backed up
-outside the repository before unit 1 and must remain separately reviewable.
+working functionality. The echo-reply engine is included as a prerequisite for
+the hands-on labs. Unfinished workspace sharing remains outside this release.

@@ -104,11 +104,23 @@ export function InternetPacketLayers({
       />
       <PacketLayer
         title="ICMP"
-        subtitle="Echo request · 8-byte header"
+        subtitle={
+          (icmp.type === 0 ? "Echo reply" : "Echo request") + " · 8-byte header"
+        }
         className="icmp-layer"
-        explanation="Internet Control Message Protocol carries network control and diagnostic messages. This echo request is the outgoing half of a ping; the reply is not simulated."
+        explanation={
+          icmp.type === 0
+            ? "The destination returns an Echo Reply with the request's identifier, sequence and payload. Its IP endpoints are reversed and the return path is routed independently."
+            : "Internet Control Message Protocol carries network control and diagnostic messages. This Echo Request is the outgoing half of a ping. Echo request and reply mode also models the return path."
+        }
         fields={[
-          { label: "Type", value: icmp.type + " · Echo request", bits: 8 },
+          {
+            label: "Type",
+            value:
+              icmp.type +
+              (icmp.type === 0 ? " · Echo reply" : " · Echo request"),
+            bits: 8,
+          },
           { label: "Code", value: icmp.code, bits: 8 },
         ]}
         more={[

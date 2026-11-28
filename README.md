@@ -9,9 +9,9 @@ Investigate prepared networks, test repairs, and understand the packet-level evi
 ## What you can do
 
 - **Learn the foundations.** Nine lessons combine original explanations, diagrams, key terms, and retryable questions.
-- **Follow a packet.** Step through ARP, switching, and routing. Inspect Ethernet, ARP, IPv4, and ICMP fields, hexadecimal bytes, TTL changes, and calculated checksums.
+- **Follow a packet.** Step through ARP, switching, and routing. Choose request-only or a complete ICMP echo exchange, including independent return-path routing. Inspect headers, hexadecimal bytes, TTL changes, and calculated checksums.
 - **Understand route selection.** Select a router to compare matching prefixes, next hops and interfaces. Try isolated overlapping-route examples and inspect the winning prefix in binary.
-- **Troubleshoot a network.** Diagnose a missing gateway, a disconnected cable, or an expired TTL; choose a repair and inspect the simulator's result.
+- **Troubleshoot a network.** Work through six hands-on investigations: source/return gateways, subnet masks, missing static routes, unreachable next hops, and longest-prefix selection. Diagnose faults with `ip addr`, `ip route`, `ip neigh`, `ping`, and `traceroute`. Edit the permitted host settings or router static routes, compare local and remote paths, and verify complete echo exchanges. Cable, TTL, and return-path trace exercises remain available.
 - **Explore subnets.** Change an IPv4 prefix, inspect the binary boundary, compare address ranges, and split networks into smaller subnets.
 - **Keep your progress.** Guest completion stays in your browser. Optional Supabase accounts support email-code sign-in and synced lesson completion after setup.
 
@@ -31,7 +31,7 @@ The interface includes keyboard controls, visible focus, reduced-motion support,
 | Subnetting             | Prefixes, network boundaries, host ranges, and /26 practice      |
 | Network Virtualization | Overlays, NVE/NVA, VXLAN, isolation, MTU, mobility, OVS and VPLS |
 
-Lesson content and its technical references are documented in [content sources](docs/content-sources.md). This checkout begins the professor-feedback transition toward troubleshooting. The public topology builder is retired; its terminal and configuration modules are retained internally for reuse in the next lab-framework unit. The live site changes only after an approved release.
+Lesson content and its technical references are documented in [content sources](docs/content-sources.md). This checkout begins the professor-feedback transition toward troubleshooting. The public topology builder is retired. Its terminal is now shared with the prepared labs; builder-only modules remain internal. The live site changes only after an approved release.
 
 ## Run locally
 
@@ -108,12 +108,12 @@ Google Fonts must be reachable during builds; visitors receive self-hosted font 
 
 ## Teaching boundaries
 
-NetLearn is an educational model. It sends no real packets and does not capture network traffic. The simulator models one ICMP echo request with fresh ARP/MAC tables per run; it does not generate an echo reply or an ICMP Time Exceeded response. The ICMP lesson explains those real-world behaviors separately.
+NetLearn is an educational model. It sends no real packets and does not capture network traffic. Each run begins with fresh ARP/MAC tables. Echo-exchange mode creates a reply with reversed endpoints and an independent TTL of 64, preserving learned tables across the two legs. ICMP error responses such as Time Exceeded and real round-trip timings remain outside the model.
 
 The retired /playground URL redirects to Troubleshooting Labs. Existing browser-saved networks are not deleted, but the builder is no longer publicly accessible. Clearing browser data removes guest progress and any earlier saved networks. Guided-lab attempts are temporary and do not mark lessons complete. See [all model boundaries](docs/model-limitations.md).
 
 ## Next steps
 
-Next are configuration-based troubleshooting labs, accurate VLAN/trunk and interface-state scenarios, animated subnet splitting, and a guided Packet Journey. These are separate reviewable units, not current features. See the [professor-feedback plan](docs/professor-feedback-plan.md) for scope and commit boundaries. Account setup remains deferred.
+Next are accurate VLAN/trunk and interface-state scenarios, animated subnet splitting, and a guided Packet Journey. These are separate reviewable units, not current features. See the [professor-feedback plan](docs/professor-feedback-plan.md) for scope and commit boundaries. Account setup remains deferred.
 
 For code changes, follow [project conventions](AGENTS.md), keep simulation logic independent of the interface, and include relevant validation. Commit and release changes only after the owner's review.

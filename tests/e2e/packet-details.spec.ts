@@ -22,9 +22,10 @@ async function expand(panel: Locator, label: string) {
 async function openWorkingTrace(page: Page, route: string) {
   await page.goto(route);
   if (route === "/labs/troubleshooting") {
+    await page.getByLabel("Choose an exercise").selectOption("link");
     await page
       .getByRole("radio", {
-        name: "Set PC-A’s gateway to 192.168.1.1",
+        name: "Reconnect Switch A Port 2 to Router R1 G0/0",
         exact: true,
       })
       .check();

@@ -137,7 +137,7 @@ export function createPacketHeaders({
 
   // Fixed model choices make every replay byte-for-byte reproducible.
   const icmp: IcmpEchoHeader = {
-    type: 8,
+    type: packet.icmpType ?? 8,
     code: 0,
     checksum: 0,
     identifier: 1,

@@ -4,7 +4,10 @@ import dynamic from "next/dynamic";
 
 import { ChevronRight, Check, AlertCircle } from "lucide-react";
 import { PlaybackToolbar } from "./playback-toolbar";
-import { simulatePacket } from "@/domain/networking/simulator";
+import {
+  simulatePacket,
+  simulateEchoExchange,
+} from "@/domain/networking/simulator";
 import type {
   SimulationScenario,
   SimulationEvent,
@@ -30,14 +33,25 @@ export function SimulationSession({
   canvas = {},
   children,
   renderTools,
+  echoExchange = false,
 }: {
   scenario: SimulationScenario;
+  echoExchange?: boolean;
   children?: ReactNode;
   renderTools?: (event: SimulationEvent | undefined) => ReactNode;
   canvas?: Omit<CanvasProps, "topology" | "event" | "playing" | "duration">;
 }) {
-  const result = useMemo(() => simulatePacket(scenario), [scenario]);
-  const playback = usePlayback(result.events.length, JSON.stringify(scenario));
+  const [showReply, setShowReply] = useState(echoExchange);
+  const roundTrip = echoExchange || showReply;
+  const result = useMemo(
+    () =>
+      roundTrip ? simulateEchoExchange(scenario) : simulatePacket(scenario),
+    [scenario, roundTrip],
+  );
+  const playback = usePlayback(
+    result.events.length,
+    JSON.stringify([scenario, roundTrip]),
+  );
   const [inspectedId, setInspectedId] = useState<string | null>(null);
   const event = result.events[playback.index];
   const selectedId =
@@ -49,6 +63,29 @@ export function SimulationSession({
   }
   return (
     <div className="simulation-session">
+      {!echoExchange && (
+        <div className="inspect-device-control">
+          <label htmlFor="journey-mode">Journey mode</label>
+          <select
+            id="journey-mode"
+            value={roundTrip ? "echo" : "request"}
+            onChange={(event) => setShowReply(event.target.value === "echo")}
+          >
+            <option value="request">Echo request only</option>
+            <option value="echo">Echo request and reply</option>
+          </select>
+        </div>
+      )}
+      {roundTrip && (
+        <p className="gateway-detail" role="status">
+          {result.echoOutcome === "success"
+            ? "Round trip succeeds: request delivered and echo reply returned."
+            : result.echoOutcome === "reply-failed"
+              ? "Request delivered, but the echo reply cannot return. Inspect the return path."
+              : "The request cannot reach its destination; no echo reply is created."}{" "}
+          Reply starts with TTL 64. No real packets or RTT are measured.
+        </p>
+      )}
       <details className="simulation-guide">
         <summary>First time here? How to read the simulation</summary>
         <ol>
@@ -112,6 +149,9 @@ export function SimulationSession({
               </span>
               <div>
                 <p className="eyebrow">
+                  {event.leg
+                    ? `${event.leg === "reply" ? "RETURN PATH" : "OUTWARD PATH"} · `
+                    : ""}
                   {event.type === "delivered"
                     ? "DELIVERED"
                     : event.type === "dropped"
@@ -146,9 +186,11 @@ export function SimulationSession({
       {selected && (
         <DeviceInspector
           destination={
+            event?.packet.destinationIp ??
             scenario.devices.find(
               (device) => device.id === scenario.destinationId,
-            )?.interfaces[0]?.ipAddress ?? ""
+            )?.interfaces[0]?.ipAddress ??
+            ""
           }
           device={selected}
           tables={event?.tables ?? { arp: {}, mac: {} }}
@@ -187,6 +229,9 @@ export function SimulationSession({
                         )?.name
                       }{" "}
                       · {item.type === "decision" ? item.decision : item.type}
+                      {item.leg
+                        ? ` · ${item.leg === "reply" ? "Echo reply" : "Echo request"}`
+                        : ""}
                     </small>
                   </span>
                   <ChevronRight size={17} />

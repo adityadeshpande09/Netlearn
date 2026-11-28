@@ -43,10 +43,11 @@ describe("host teaching commands", () => {
     expect(output).not.toContain("10.0.0.1");
     expect(run("ip neigh").output).toContain("ARP cache is empty");
   });
-  it("reports outgoing ping delivery honestly and returns learned tables", () => {
+  it("reports round-trip ping delivery and returns learned tables", () => {
     const result = run("ping 10.0.0.20");
     expect(result.output).toContain("remaining ttl=63");
-    expect(result.output).toContain("No echo reply or timing is simulated");
+    expect(result.output).toContain("Echo reply received");
+    expect(result.output).toContain("No real traffic or RTT is measured");
     expect(result.tables?.arp["pc-a"]).toHaveLength(1);
   });
   it("probes a routed path by increasing TTL and identifies the ingress interface", () => {

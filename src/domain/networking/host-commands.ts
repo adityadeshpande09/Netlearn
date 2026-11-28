@@ -1,5 +1,5 @@
 import { formatIpv4, networkNumber, parseIpv4, validPrefix } from "./ipv4";
-import { simulatePacket } from "./simulator";
+import { simulatePacket, simulateEchoExchange } from "./simulator";
 import type {
   HostDevice,
   NetworkTopology,
@@ -12,6 +12,7 @@ export interface TerminalResult {
   tables?: TableSnapshot;
   clear?: boolean;
   updatedHost?: HostDevice;
+  probe?: { sourceId: string; destinationId: string };
 }
 const help = [
   "NetLearn simulated Linux-style terminal (not a real shell)",
@@ -19,11 +20,11 @@ const help = [
   "ip route                Show connected routes and default gateway",
   "ip route add default via <IPv4>  Set a missing default gateway in this workspace",
   "ip neigh                Show ARP entries from the selected trace or latest probe",
-  "ping <IPv4>             Send one modeled echo request, TTL 64",
+  "ping <IPv4>             Test one modeled echo request and reply, TTL 64 each",
   "traceroute [-I] <IPv4>   Probe TTL 1–16 using the ICMP request engine",
   "help                    Show these commands",
   "clear                   Clear this host's terminal output",
-  "Targets must be other hosts in this workspace. No DNS, real traffic, reply packets, RTT, pipes, or other configuration commands.",
+  "Targets must be other hosts in this workspace. No DNS, real traffic, RTT, ICMP error replies, pipes, or other configuration commands.",
 ].join("\n");
 
 function diagnosticTables(result: SimulationResult): TableSnapshot {
@@ -193,19 +194,27 @@ export function runHostCommand(
       ttl,
     });
   if (isPing) {
-    const result = probe(64);
+    const result = simulateEchoExchange({
+      ...topology,
+      sourceId: host.id,
+      destinationId: destination.id,
+      ttl: 64,
+    });
     const last = result.events.at(-1);
     return {
       output: [
-        `PING ${target} — simulated echo request`,
+        `PING ${target} — simulated echo exchange`,
         result.outcome === "delivered"
-          ? `Request delivered to ${target}, remaining ttl=${last?.packet.ttl}.`
+          ? `Echo reply received from ${target}, remaining ttl=${last?.packet.ttl}. Round trip complete.`
           : result.outcome === "invalid"
             ? `Invalid network: ${result.errors.join(" ")}`
-            : `Request stopped: ${last?.explanation ?? "No delivery."}`,
-        "No echo reply or timing is simulated; this is not proof of a successful round-trip ping.",
+            : result.echoOutcome === "reply-failed"
+              ? `Request delivered to ${target}, but the echo reply failed: ${last?.explanation ?? "No return route."}`
+              : `Request stopped: ${last?.explanation ?? "No delivery."}`,
+        "Simulated result only. No real traffic or RTT is measured.",
       ].join("\n"),
       tables: diagnosticTables(result),
+      probe: { sourceId: host.id, destinationId: destination.id },
     };
   }
   const rows = [

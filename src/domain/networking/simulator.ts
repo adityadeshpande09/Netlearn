@@ -36,6 +36,13 @@ type Action =
       reason: "gateway" | "arp" | "route" | "ttl" | "destination";
     };
 export function simulatePacket(scenario: SimulationScenario): SimulationResult {
+  return simulateLeg(scenario);
+}
+
+function simulateLeg(
+  scenario: SimulationScenario,
+  replyTables?: TableSnapshot,
+): SimulationResult {
   const errors = validateTopology(scenario);
   const source = deviceById(scenario, scenario.sourceId);
   const destination = deviceById(scenario, scenario.destinationId);
@@ -52,6 +59,7 @@ export function simulatePacket(scenario: SimulationScenario): SimulationResult {
   const sourcePort = source.interfaces[0]!;
   const destinationPort = destination.interfaces[0]!;
   const packet: IPv4Packet = {
+    ...(replyTables ? { icmpType: 0 as const } : {}),
     sourceIp: sourcePort.ipAddress!,
     destinationIp: destinationPort.ipAddress!,
     ttl: scenario.ttl,
@@ -60,8 +68,18 @@ export function simulatePacket(scenario: SimulationScenario): SimulationResult {
   const events: SimulationEvent[] = [];
   let frame: EthernetHeader | null = null;
   let arpHeader: ArpHeader | null = null;
-  const arp = new Map<string, ArpEntry[]>();
-  const mac = new Map<string, MacEntry[]>();
+  const arp = new Map<string, ArpEntry[]>(
+    Object.entries(replyTables?.arp ?? {}).map(([id, entries]) => [
+      id,
+      entries.map((entry) => ({ ...entry })),
+    ]),
+  );
+  const mac = new Map<string, MacEntry[]>(
+    Object.entries(replyTables?.mac ?? {}).map(([id, entries]) => [
+      id,
+      entries.map((entry) => ({ ...entry })),
+    ]),
+  );
   const snapshot = (): TableSnapshot => ({
     arp: Object.fromEntries(
       scenario.devices.map((device) => [
@@ -293,7 +311,7 @@ export function simulatePacket(scenario: SimulationScenario): SimulationResult {
         return drop(
           current,
           "ttl",
-          "TTL has reached zero at this router. The packet is discarded instead of being forwarded. An ICMP Time Exceeded reply is outside this one-way demonstration.",
+          "TTL has reached zero at this router. The packet is discarded instead of being forwarded. An ICMP Time Exceeded reply is outside this model.",
         );
       if (!sameSubnet(outgoing.ipAddress!, nextHopIp, outgoing.prefixLength!))
         return drop(
@@ -436,14 +454,57 @@ export function simulatePacket(scenario: SimulationScenario): SimulationResult {
       emit(
         { type: "delivered" },
         target,
-        "Packet delivered to " + target.name,
-        "The destination receives the ICMP echo request with TTL " +
+        (replyTables ? "Echo reply returned to " : "Packet delivered to ") +
+          target.name,
+        "The destination receives the ICMP echo " +
+          (replyTables ? "reply" : "request") +
+          " with TTL " +
           packet.ttl +
-          ". This demonstration ends here; a reply would follow its own return journey.",
+          (replyTables
+            ? ". The modeled round trip is complete. No real traffic or elapsed time is measured."
+            : ". This request-only trace ends here. Choose Echo request and reply to inspect the return journey."),
       );
       return { events, outcome: "delivered", errors: [] };
     }
     current = target;
   }
   return drop(current, "ttl", "The forwarding limit was reached.");
+}
+
+/** Reply routing is independent; learned link-layer tables survive the turnaround. */
+export function simulateEchoExchange(
+  scenario: SimulationScenario,
+): SimulationResult {
+  const request = simulateLeg(scenario);
+  const requestEvents = request.events.map((event): SimulationEvent => ({
+    ...event,
+    leg: "request",
+    ...(event.type === "delivered"
+      ? {
+          explanation:
+            "The echo request arrived. The destination now creates an ICMP Echo Reply (type 0), preserving the identifier, sequence and payload, reversing the IP endpoints, and starting a fresh TTL of 64.",
+        }
+      : {}),
+  }));
+  if (request.outcome !== "delivered")
+    return { ...request, events: requestEvents, echoOutcome: "request-failed" };
+  const reply = simulateLeg(
+    {
+      ...scenario,
+      sourceId: scenario.destinationId,
+      destinationId: scenario.sourceId,
+      ttl: 64,
+    },
+    request.events.at(-1)!.tables,
+  );
+  const replyEvents = reply.events.map((event, index): SimulationEvent => ({
+    ...event,
+    id: `event-${requestEvents.length + index + 1}`,
+    leg: "reply",
+  }));
+  return {
+    ...reply,
+    events: [...requestEvents, ...replyEvents],
+    echoOutcome: reply.outcome === "delivered" ? "success" : "reply-failed",
+  };
 }

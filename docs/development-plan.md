@@ -101,3 +101,32 @@ default routes, and no-match cases. A separate example table demonstrates
 overlapping /16 and /24 routes without changing the network. Binary comparison
 and explicit equal-prefix limitations support the explanation. Commit and
 deployment remain subject to owner review and approval.
+
+Route selection was subsequently approved, committed as `9ca94d2`, and deployed.
+The next authorized unit adds ICMP echo exchanges and workspace JSON export/import.
+It includes independently routed replies, round-trip terminal ping, a fourth
+guided lab for PC-B's missing return gateway, safe versioned files, and import
+confirmation. Request-only playback and outward-only traceroute remain available.
+Account work remains paused. This new unit awaits review before commit/deployment.
+
+## November 9: hands-on lab unit
+
+The professor-feedback navigation and builder retirement were deployed as
+`a0db588`. The owner authorized the first hands-on labs. The pending unit adds a
+typed investigation framework, six exercises (source/return gateways, subnet mask,
+missing static route, unreachable next hop and longest-prefix selection), shared terminal,
+configuration drafts, simulator-based round-trip/path verification and reset.
+It incorporates the previously uncommitted echo-exchange prerequisite and preserves
+the cable, TTL and return-path trace exercises. Workspace file sharing remains
+separate unfinished work. Four additional labs were authorized before review,
+including guarded router route forms. VLAN/trunk semantics, animated subnet partitions and guided journey segments follow.
+No account, dependency or hosting changes are included. Commit/push/deployment
+require a new explicit approval after the implementation report.
+
+## November 28: hands-on lab release
+
+The owner authorized review and publication of the six pending investigations.
+This release includes their echo-exchange prerequisite, reusable terminal and
+configuration controls, verification, hints, reset and the retained trace exercises.
+Workspace JSON sharing remains excluded. Accounts remain deferred; there are no
+new dependencies, services or environment settings.

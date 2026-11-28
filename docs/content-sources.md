@@ -32,7 +32,7 @@ Verified 2026-09-09. The lesson prose, examples, questions, and quizzes are orig
 
 ## Content validation
 
-All eight entries use the requested field names, ordered slugs/titles, three objectives, three sections with two body paragraphs each, three glossary concepts, and one quiz with three options. Reading estimates include time to inspect the accompanying diagram and short check. The original five lessons retain their slugs and order; the additional lessons are `arp`, `icmp-ping`, and `subnetting`, in that order.
+The first eight entries use the requested field names, ordered slugs/titles, three objectives, three sections with two body paragraphs each, three glossary concepts, and one quiz with three options. The ninth lesson, virtualization, adds the longer structure documented below. Reading estimates include time to inspect the accompanying diagram and short check. The original five lessons retain their slugs and order; the additional lessons are `arp`, `icmp-ping`, and `subnetting`, in that order.
 
 ## Subnet and simulation references
 
@@ -64,7 +64,13 @@ for local versus gateway delivery, [RFC 826](https://www.rfc-editor.org/rfc/rfc8
 for resolving a next hop over the connected Ethernet network, and
 [RFC 1812, sections 4.2.2.5 and 5.3.1](https://www.rfc-editor.org/rfc/rfc1812.html)
 for TTL decrement, expiry, and checksum updates. A repair is successful only when
-the existing engine delivers the modeled request; the exercises do not claim to
+the existing engine delivers the modeled request in the cable and TTL trace exercises.
+The return-path trace exercise also requires an echo reply.
+The six hands-on investigations additionally require the echo reply and the
+intended local/routed paths. Static-route, next-hop and overlapping-prefix examples
+follow [RFC 1812, section 5.2.4.3](https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.4.3):
+longest-prefix selection occurs before attempting next-hop delivery; ARP failure
+does not cause fallback to a less-specific route. The exercises do not claim to
 diagnose arbitrary real networks.
 
 ## ARP, ICMP, and subnetting lessons
@@ -88,9 +94,10 @@ lesson text:
 The /26 ranges and quiz answer are independently checked against the existing
 subnet calculator. Historical class-based examples and obsolete subnet-zero
 restrictions in RFC 950 are not used in the lessons. The ICMP figure teaches a
-complete conceptual exchange and explicitly distinguishes it from NetLearn's
-current one-way request simulation. No echo reply, latency measurement, or ICMP
-error-packet simulation is implied by these content additions.
+complete conceptual exchange. The simulator now supports Echo Request/Reply
+mode using RFC 792's reversed endpoints, type 0, preserved identifier/sequence
+and data, and recalculated checksum. Reply TTL 64 is a documented model choice.
+Latency measurement and ICMP error responses remain unmodeled.
 
 ### Linux-style terminal
 
@@ -99,6 +106,19 @@ error-packet simulation is implied by these content additions.
 - [traceroute(8)](https://man7.org/linux/man-pages/man8/traceroute.8.html): TTL probes and the ICMP option.
 
 The terminal labels its reduced simulation explicitly; it is not evidence of executing Linux commands on a real network.
+
+### Hands-on configuration labs
+
+- [RFC 1122 §3.3.1.1](https://www.rfc-editor.org/rfc/rfc1122.html#section-3.3.1.1): on-link versus gateway delivery using the subnet mask.
+- [RFC 792: Echo or Echo Reply](https://www.rfc-editor.org/rfc/rfc792.html): request/reply fields and reversal of IP endpoints.
+- [ip-route(8)](https://man7.org/linux/man-pages/man8/ip-route.8.html): connected/default route presentation and route-add syntax.
+
+The lab narratives and address plans are original examples. Tests independently
+check initial failures, local versus remote paths, usable and unusable repairs,
+reply failure, an incorrect /25 detour, syntax rejection, and immutable baselines.
+Browser checks exercise the same configuration and command paths used by learners.
+No real Linux environment, packet capture, protocol certification or measured RTT
+is claimed. Model-specific constraints are shown in each lab.
 
 ## Network Virtualization — November 24, 2026
 

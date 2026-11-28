@@ -37,21 +37,21 @@ export function PacketJourney() {
       <details className="lab-model-notes">
         <summary>What this model includes</summary>
         <p>
-          One ICMP echo request across Ethernet links, one VLAN per connected
-          group of switches, empty ARP and MAC tables at the start, directly
-          connected routes, and one forwarding router. ARP broadcasts stay
-          local. Switches learn source MAC addresses. The router changes the
-          Ethernet header, TTL, and IPv4 header checksum while preserving the IP
-          endpoints and ICMP message. Expand the packet inspector to see field
-          sizes, explanations, and hexadecimal bytes. The fixed payload is
-          “NetLearn”; both IPv4 and ICMP checksums are computed from the modeled
-          bytes.
+          An ICMP echo request with an optional return journey across Ethernet
+          links, one VLAN per connected group of switches, empty ARP and MAC
+          tables at the start, directly connected routes, and one forwarding
+          router. ARP broadcasts stay local. Switches learn source MAC
+          addresses. The router changes the Ethernet header, TTL, and IPv4
+          header checksum while preserving the IP endpoints and ICMP message.
+          Expand the packet inspector to see field sizes, explanations, and
+          hexadecimal bytes. The fixed payload is “NetLearn”; both IPv4 and ICMP
+          checksums are computed from the modeled bytes.
         </p>
         <p>
           This is a teaching model. It does not send real network traffic or
-          model a reply, NAT, packet corruption, queues, spanning tree, or
-          protocol timing. Try Troubleshooting Labs to investigate failures in
-          prepared networks.
+          model ICMP error replies, NAT, packet corruption, queues, spanning
+          tree, or protocol timing. Try Troubleshooting Labs to investigate
+          failures in prepared networks.
         </p>
       </details>
     </>

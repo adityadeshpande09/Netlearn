@@ -1,9 +1,10 @@
 import { packetJourneyScenario } from "./scenarios";
 import type { SimulationScenario } from "./types";
 
-export type GuidedLabId = "gateway" | "link" | "ttl";
+export type GuidedLabId = "gateway" | "link" | "ttl" | "return-route";
 export type GuidedRepair =
   | { kind: "gateway"; address: string }
+  | { kind: "return-gateway"; address: string }
   | { kind: "ttl"; value: number }
   | { kind: "prefix"; value: number }
   | { kind: "reconnect" };
@@ -21,6 +22,13 @@ function sourceHost(scenario: SimulationScenario) {
 export function createGuidedScenario(id: GuidedLabId): SimulationScenario {
   const scenario = packetJourneyScenario();
   switch (id) {
+    case "return-route": {
+      const destination = scenario.devices.find(
+        (device) => device.id === scenario.destinationId,
+      );
+      if (destination?.kind === "host") delete destination.defaultGateway;
+      break;
+    }
     case "gateway":
       delete sourceHost(scenario).defaultGateway;
       break;
@@ -41,6 +49,14 @@ export function applyGuidedRepair(
 ): SimulationScenario {
   const scenario = createGuidedScenario(id);
   switch (repair.kind) {
+    case "return-gateway": {
+      const destination = scenario.devices.find(
+        (device) => device.id === scenario.destinationId,
+      );
+      if (destination?.kind === "host")
+        destination.defaultGateway = repair.address;
+      break;
+    }
     case "gateway":
       sourceHost(scenario).defaultGateway = repair.address;
       break;

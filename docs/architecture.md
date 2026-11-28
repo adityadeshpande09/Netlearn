@@ -4,8 +4,8 @@
 
 The public product now emphasizes Learn, Troubleshooting Labs, Packet Journey
 and Subnet Visualizer. `/playground` permanently redirects to labs; no public
-page imports the builder. Internal builder modules and saved-data decoders remain
-temporarily for extraction in the next unit. Their descriptions below document
+page imports the builder. The shared host terminal now lives in `features/network`. Builder-only modules
+and saved-data decoders remain internal for later cleanup. Their descriptions below document
 retained code, not currently accessible features. Existing browser saves are not
 deleted. React Flow, networking logic and shared inspectors remain in use.
 See [the staged implementation plan](professor-feedback-plan.md).
@@ -22,19 +22,19 @@ Geist Sans and Mono use next/font. Builds need Google Fonts access; visitors rec
 
 ## Source boundaries
 
-| Directory                   | Responsibility                                                 |
-| --------------------------- | -------------------------------------------------------------- |
-| src/app                     | Routes, metadata, page composition, design tokens              |
-| src/components              | Shared navigation, footer, motion preferences                  |
-| src/content                 | Typed lesson and quiz content                                  |
-| src/domain/networking       | Pure addressing, subnet, topology, and simulation logic        |
-| src/features/network        | Reusable trace playback, canvas, and inspectors                |
-| src/features/packet-journey | Fixed lesson topology and scenario selection                   |
-| src/features/guided-labs    | Troubleshooting choices, feedback, hints, and trace comparison |
-| src/features/subnet         | Input, binary explanation, subnet facts and splitting          |
-| src/features/playground     | Workspace state, device/route/cable editors                    |
-| src/repositories/progress   | Versioned storage boundary and validation                      |
-| src/features/progress       | Completion store and React subscription                        |
+| Directory                   | Responsibility                                                        |
+| --------------------------- | --------------------------------------------------------------------- |
+| src/app                     | Routes, metadata, page composition, design tokens                     |
+| src/components              | Shared navigation, footer, motion preferences                         |
+| src/content                 | Typed lesson and quiz content                                         |
+| src/domain/networking       | Pure addressing, subnet, topology, and simulation logic               |
+| src/features/network        | Reusable trace playback, canvas, and inspectors                       |
+| src/features/packet-journey | Fixed lesson topology and scenario selection                          |
+| src/features/guided-labs    | Investigation state, configuration, verification, and trace exercises |
+| src/features/subnet         | Input, binary explanation, subnet facts and splitting                 |
+| src/features/playground     | Workspace state, device/route/cable editors                           |
+| src/repositories/progress   | Versioned storage boundary and validation                             |
+| src/features/progress       | Completion store and React subscription                               |
 
 Networking code cannot import React, Next, or UI modules; ESLint enforces the boundary. Native controls cover the current interface needs without an extra component framework. The small progress record uses an explicit runtime validator rather than a schema dependency.
 
@@ -50,6 +50,16 @@ Every event also carries a typed packet-header snapshot. Pure serializers in pac
 
 The homepage animation is a simplified fixed illustration; it makes no protocol decisions. The lab and Playground use the actual event engine. See [model limitations](model-limitations.md) for explicit teaching assumptions.
 
+## ICMP echo exchanges
+
+`simulatePacket` retains the request-only teaching trace. `simulateEchoExchange`
+calls the same private forwarding function for each leg, swapping endpoints and
+using a fresh reply TTL of 64. The reply receives cloned request-final ARP/MAC
+tables, preserving earlier event snapshots. Typed leg labels and a distinct
+exchange outcome prevent outward delivery from being mistaken for ping success.
+Both legs serialize their own ICMP and IPv4 checksums. Ping uses the exchange;
+traceroute deliberately retains outward probes and its explicit limitations.
+
 ## Route selection
 
 The router inspector and simulator share `explainRouteSelection` in the pure
@@ -62,13 +72,32 @@ resets the lookup context.
 
 ## Guided troubleshooting
 
-Typed exercise content supplies symptoms, repair choices, hints, and explanations.
-Pure scenario builders in src/domain/networking/guided-scenarios.ts recreate a
-broken baseline for every attempt, apply one repair, and feed the existing
-simulator. Delivery is determined by that simulator rather than a UI answer key.
-The client keeps only page-local attempt state and reuses SimulationSession for
-both original and attempted traces. There is no new persistence, protocol engine,
-dependency, or lesson completion behavior.
+`content/investigation-labs.ts` and `content/routing-investigation-labs.ts` declare prepared topology, editable host or router, allowed
+settings, diagnostics, symptoms, hints, objectives, fault metadata and connectivity
+criteria. `domain/networking/investigations.ts` validates changes without mutating
+the baseline. `investigation-routes.ts` adds/removes static routes only on the declared router, validates and normalizes CIDR input, rejects duplicate prefixes, and caps entries at eight. Connected routes and other devices stay fixed;
+verification executes the shared echo-exchange engine for every declared path.
+Completion requires replies and the intended local/routed forwarding behavior,
+not a UI answer key. The wrong-mask exercise rejects a local detour through the
+router even if the echo exchange completes.
+
+`use-investigation.ts` owns page-local configuration, drafts, selected path,
+verification and bounded change history. Every applied change invalidates prior
+verification and probe tables. Pending drafts block terminal writes and lab
+verification. Reset and exercise switches recreate the initial state. No lab
+progress is persisted or synchronized, and lessons are not marked complete.
+
+The shared terminal in `features/network/host-terminal.tsx` uses the same domain
+commands as the retained internal builder. Ping supplies the selected trace's
+endpoints; it does not change topology or claim lab completion. Versioned probe
+snapshots prevent `ip neigh` from showing old configuration data while preserving
+command history. Configuration forms and terminal route additions both use the
+same guarded update path. Only the declared host can change in host exercises. Routing exercises keep all hosts fixed and expose router static routes through a form; the terminal remains host-only.
+`SimulationSession` renders the actual applied topology with request/reply events.
+
+The earlier cable, TTL and missing-return-gateway choice exercises remain under
+Guided trace exercises. Their pure baseline/repair builders and original/repaired
+trace comparison are preserved. No new dependencies or backend services are added.
 
 ## Subnets
 
@@ -111,6 +140,15 @@ build and avoiding requests to a live project.
 A separate versioned playground repository stores named snapshots of topology, positions, packet endpoints, and TTL. Structural decoding bounds data and validates references without requiring a working simulation, so disconnected or incorrectly addressed experiments remain saveable. New snapshots have distinct names; existing snapshots are never silently overwritten. Each mutation reloads the latest library so it preserves other tabs' saved entries. Storage events refresh only the saved list, never the active canvas. Malformed/future records remain untouched; unavailable/full storage reports failure without pretending to save.
 
 The client library uses useSyncExternalStore with a stable server snapshot. Explicit loads restore configuration together and reset playback through the workspace revision. Newly generated device IDs and MACs are checked against loaded data. Native confirmation dialogs protect workspace replacement and deletion; unapplied device and route drafts disable snapshot saving until applied. No dependency, account, environment variable, or remote service is needed for this unit.
+
+## Workspace file transfer
+
+Workspace file transfer is independent of accounts. A versioned, size-bounded
+JSON envelope delegates to the same `decodeWorkspace` used for browser saves.
+The client prepares a Blob download or reads a selected file locally. Unknown
+fields are stripped and malformed versions/data are rejected before any state
+change. A native dialog confirms replacement through `loadWorkspace`, preserving
+saved snapshots while resetting editor and playback state.
 
 ## Accounts and synced progress (Week 2)
 

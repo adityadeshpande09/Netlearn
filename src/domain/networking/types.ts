@@ -47,6 +47,7 @@ export interface SimulationScenario extends NetworkTopology {
   ttl: number;
 }
 export interface IPv4Packet {
+  icmpType?: 0 | 8;
   sourceIp: string;
   destinationIp: string;
   ttl: number;
@@ -73,6 +74,7 @@ export interface TableSnapshot {
 export type ChangedField =
   "sourceMac" | "destinationMac" | "ttl" | "ipv4Checksum";
 interface EventBase {
+  leg?: "request" | "reply";
   id: string;
   title: string;
   explanation: string;
@@ -99,6 +101,7 @@ export type SimulationEvent = EventBase &
       }
   );
 export interface SimulationResult {
+  echoOutcome?: "success" | "request-failed" | "reply-failed";
   events: SimulationEvent[];
   outcome: "delivered" | "dropped" | "invalid";
   errors: string[];
@@ -140,7 +143,7 @@ export interface IPv4Header {
   headerLength: 20;
 }
 export interface IcmpEchoHeader {
-  type: 8;
+  type: 0 | 8;
   code: 0;
   checksum: number;
   identifier: 1;

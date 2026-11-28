@@ -17,6 +17,13 @@ export function PacketInspector({ event }: { event: SimulationEvent }) {
       <div className="inspector-heading">
         <p className="eyebrow">INSIDE THE JOURNEY</p>
         <h2 id="packet-inspector-heading">Packet inspector</h2>
+        {event.leg && (
+          <p>
+            {event.leg === "reply"
+              ? "Return path · Echo reply"
+              : "Outward path · Echo request"}
+          </p>
+        )}
         <p className="packet-step-context">
           {event.type === "dropped"
             ? "Delivery stopped · inspect the final state"
@@ -151,7 +158,7 @@ export function PacketInspector({ event }: { event: SimulationEvent }) {
         )}
       </div>
       <p className="inspector-note">
-        One modeled echo request, not a live capture. Expand a layer for field
+        Modeled packet headers, not a live capture. Expand a layer for field
         sizes and explanations. Ethernet padding, preamble and frame check
         sequence (FCS) are omitted from this view.
       </p>

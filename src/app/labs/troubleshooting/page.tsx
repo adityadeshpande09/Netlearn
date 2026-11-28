@@ -5,7 +5,7 @@ import { GuidedLabs } from "@/features/guided-labs/guided-labs";
 export const metadata: Metadata = {
   title: "Troubleshooting Labs",
   description:
-    "Diagnose a missing gateway, unanswered ARP, and expired TTL. Test repairs and inspect the packet trace in guided networking exercises.",
+    "Inspect host settings, diagnose subnet and gateway faults, apply configuration changes, and verify both directions of a ping.",
 };
 
 export default function TroubleshootingPage() {

@@ -121,7 +121,9 @@ for (const route of [
         await page.setViewportSize({ width, height: 1000 });
         await page.goto(route);
         if (route !== "/tools/subnet")
-          await expect(page.locator(".react-flow__node")).toHaveCount(5);
+          await expect(page.locator(".react-flow__node")).toHaveCount(
+            route === "/labs/troubleshooting" ? 6 : 5,
+          );
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
         expect(
           await page.evaluate(
