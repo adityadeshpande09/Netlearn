@@ -5,7 +5,7 @@ import { GuidedLabs } from "@/features/guided-labs/guided-labs";
 export const metadata: Metadata = {
   title: "Troubleshooting Labs",
   description:
-    "Inspect host settings, diagnose subnet and gateway faults, apply configuration changes, and verify both directions of a ping.",
+    "Diagnose VLAN, trunk, interface, subnet and routing faults. Inspect switch ports, apply repairs and verify both directions of a ping.",
 };
 
 export default function TroubleshootingPage() {

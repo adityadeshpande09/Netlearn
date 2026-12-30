@@ -1,4 +1,5 @@
 "use client";
+import { lessonCompleted } from "@/lib/analytics";
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -41,7 +42,10 @@ export function Quiz({
           if (!answer || !progress.ready) return;
           const correct = answer === quiz.correctOptionId;
           setResult(correct ? "correct" : "incorrect");
-          if (correct && !completed) completeLesson(slug);
+          if (correct && !completed) {
+            completeLesson(slug);
+            lessonCompleted(slug);
+          }
         }}
       >
         <fieldset>

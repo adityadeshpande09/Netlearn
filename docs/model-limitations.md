@@ -5,8 +5,7 @@
 The public Playground redirects to Troubleshooting Labs. The terminal is shared
 with the new hands-on labs. Builder and saved-network modules
 remain internal; their controls are not publicly exposed. Existing saved browser
-data is untouched. VLAN/trunk labs and guided journey
-segments remain separate planned units.
+data is untouched. Guided Packet Journey segments remain planned.
 
 ## Packet Journey and Playground
 
@@ -14,9 +13,9 @@ The app sends no real network traffic. Each run starts with empty ARP/MAC tables
 
 - Up to eight devices in the UI; one interface per host, four ports per switch, two interfaces per router.
 - Ethernet interfaces accept /1–/30 prefixes. Addresses must be distinct in the workspace and valid unicast host addresses.
-- Connected switch groups represent one VLAN. ARP broadcasts stay within that local network. Switch loops are rejected because STP is not modeled.
+- Ports default to access VLAN 1. The switching exercises use explicit access VLANs and tagged trunks. ARP broadcasts follow port membership and link state. Switch loops are rejected because STP is not modeled.
 - Routers preserve IP endpoints, decrement TTL, and create a new outgoing Ethernet header. Equal-prefix route ties use stable input order, with connected routes first; metrics and administrative distance are outside the model.
-- Header inspection models Ethernet II (14 bytes), Ethernet/IPv4 ARP (28 bytes), IPv4 without options (20 bytes), and ICMP Echo Request/Reply (8-byte header plus the 8 ASCII bytes `NetLearn`). Replies reverse IP endpoints, use type 0/code 0, preserve identifier/sequence/payload, and start with TTL 64 independently of request TTL. IPv4 and ICMP checksums are computed from serialized bytes. IPv4 DSCP/ECN are zero, identification is 1, DF is set, MF is clear, and fragment offset is zero; ICMP identifier and sequence are 1. These are deterministic model choices, not universal defaults.
+- Header inspection models Ethernet II (14 bytes untagged or 18 bytes with one 802.1Q tag), Ethernet/IPv4 ARP (28 bytes), IPv4 without options (20 bytes), and ICMP Echo Request/Reply (8-byte header plus the 8 ASCII bytes `NetLearn`). Replies reverse IP endpoints, use type 0/code 0, preserve identifier/sequence/payload, and start with TTL 64 independently of request TTL. IPv4 and ICMP checksums are computed from serialized bytes. IPv4 DSCP/ECN are zero, identification is 1, DF is set, MF is clear, and fragment offset is zero; ICMP identifier and sequence are 1. These are deterministic model choices, not universal defaults.
 - ARP request target MAC is all zeros by convention in this model; it is distinct from the broadcast Ethernet destination. The inspector keeps the waiting IP datagram separate from ARP and labels cached/failed exchanges as the last observed frame. Hexadecimal output contains the modeled headers/message, not a full capture: Ethernet padding, preamble, SFD, and FCS are omitted.
 - No NAT, DHCP, IPv6, dynamic routing, STP, packet queues/loss/corruption, fragmentation, path MTU discovery, or real protocol timing. A TTL-zero packet is shown as discarded; no ICMP Time Exceeded reply is generated.
 - Playback speed changes presentation only. Reset starts the same deterministic trace. Changing configuration regenerates it.
@@ -24,7 +23,7 @@ The app sends no real network traffic. Each run starts with empty ARP/MAC tables
 
 ## Guided troubleshooting
 
-Six hands-on investigations cover source and reply-host gateways, an overly broad
+Six host and routing investigations cover source and reply-host gateways, an overly broad
 subnet mask, a missing static route, an unreachable next hop and a broken
 more-specific route. Host labs permit only declared prefix/gateway changes on
 PC-A or PC-B. Routing labs permit adding/removing up to eight static routes on
@@ -38,6 +37,15 @@ flag or specific expected gateway string determines success.
 The mask exercise starts PC-A at /16 while the two routed LANs use /24. A /25 can
 make a local peer reachable through a router, but fails the direct-local criterion.
 Proxy ARP, policy routing and real-world firewall behavior are not modeled.
+
+Three switching investigations use two switches and four hosts in two /24s.
+Access links are untagged. The trunk requires an explicit allowed VLAN at both
+ends. The editor accepts IDs 1–4094 and lists of up to 32 unique IDs. Only
+eligible Switch B ports can be changed. Link up requires a cable and both ends
+enabled. The switch views are simplified diagnostics. Native VLANs, dynamic
+trunk negotiation, inter-VLAN routing and a full vendor CLI are outside this model.
+Only admitted hops appear in the frame trace. Verification tests both ping
+exchanges and checks ARP isolation independently from every host.
 
 Cable, TTL and missing-return-gateway trace exercises retain repair choices. Their
 attempts start from the original fault. Hands-on configuration changes accumulate

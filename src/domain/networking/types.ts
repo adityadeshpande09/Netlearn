@@ -1,4 +1,9 @@
+export type SwitchPort =
+  | { mode: "access"; vlan: number }
+  | { mode: "trunk"; allowed: readonly number[] };
 export interface NetworkInterface {
+  switching?: SwitchPort;
+  adminDown?: boolean;
   id: string;
   name: string;
   macAddress: string;
@@ -54,6 +59,7 @@ export interface IPv4Packet {
   protocol: "icmp";
 }
 export interface EthernetHeader {
+  vlanTag?: number;
   sourceMac: string;
   destinationMac: string;
   payload: "ipv4" | "arp";
@@ -64,6 +70,7 @@ export interface ArpEntry {
   interfaceId: string;
 }
 export interface MacEntry {
+  vlan?: number;
   macAddress: string;
   interfaceId: string;
 }
@@ -111,7 +118,8 @@ export interface EthernetIIHeader {
   sourceMac: string;
   destinationMac: string;
   etherType: 0x0800 | 0x0806;
-  headerLength: 14;
+  headerLength: 14 | 18;
+  vlanTag?: number;
 }
 export interface ArpHeader {
   hardwareType: 1;

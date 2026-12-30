@@ -1,3 +1,4 @@
+import { linkState } from "./switching";
 import { formatIpv4, networkNumber, parseIpv4, validPrefix } from "./ipv4";
 import { simulatePacket, simulateEchoExchange } from "./simulator";
 import type {
@@ -111,16 +112,11 @@ export function runHostCommand(
       output:
         host.interfaces
           .map((port, index) => {
-            const connected = topology.links.some((link) =>
-              [link.source, link.target].some(
-                (end) =>
-                  end.deviceId === host.id && end.interfaceId === port.id,
-              ),
-            );
+            const connected = linkState(topology, host, port) === "Up";
             return `${index + 1}: ${port.name}: state ${connected ? "UP" : "DOWN"}\n    link/ether ${port.macAddress}\n    inet ${port.ipAddress ?? "unconfigured"}/${port.prefixLength ?? "?"}`;
           })
           .join("\n") +
-        "\n# State indicates a connected cable; Linux interface flags are not modeled.",
+        "\n# Link is up when the cable is attached and both ports are enabled.",
     };
   }
   if (normalized === "ip route" || normalized === "ip route show") {

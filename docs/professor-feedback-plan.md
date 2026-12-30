@@ -24,11 +24,11 @@ Each unit needs a separate review and owner approval before staging/committing.
    changes. Extract useful terminal/editor modules before deleting builder-only
    code. Router exercises expose guarded static-route forms and retain fixed
    connected routes. Proposed commit: `Add hands-on troubleshooting labs`.
-3. **Add VLAN, trunk and interface-state labs.** Current types do not model these
-   behaviors. Add explicit domain semantics and ARP/forwarding tests before any
-   UI or state-derived `show` commands. No full IOS emulator or canned outputs.
-   Proposed commits: `Model VLAN forwarding for labs`, then
-   `Add switch troubleshooting labs`.
+3. **Add VLAN, trunk and interface-state labs — implemented for review.**
+   Exercises 07–09 share VLAN-aware ARP, MAC learning, 802.1Q inspection and
+   link state. Switch diagnostics reflect the current configuration. Verification
+   requires two successful round trips and isolation of the two broadcast domains.
+   Proposed commit: `Add switch troubleshooting labs`.
 4. **Animate subnet partitioning.** Reuse `splitSubnet`, including its bounded
    16-result pagination. Keep the parent network while selecting a child; show
    borrowed bits, boundaries, ranges and counts with /31 and /32 caveats. Animate

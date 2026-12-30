@@ -1,5 +1,6 @@
 "use client";
-import { useMemo, useState, type FormEvent } from "react";
+import { labChecked } from "@/lib/analytics";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { GuidedLab } from "@/content/guided-labs";
 import {
   applyGuidedRepair,
@@ -42,6 +43,10 @@ export function GuidedExercise({ lab }: { lab: GuidedLab }) {
     [scenario, roundTrip],
   );
   const finalEvent = result.events.at(-1);
+
+  useEffect(() => {
+    if (attempt) labChecked(lab.id, result.outcome === "delivered");
+  }, [attempt, lab.id, result.outcome]);
 
   function runRepair(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

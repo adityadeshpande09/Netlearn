@@ -36,7 +36,12 @@ export function NetworkDeviceNode({ data, selected }: NodeProps<DeviceNode>) {
       </div>
       <strong>{device.name}</strong>
       {device.kind === "switch" ? (
-        <p>One VLAN · {device.interfaces.length} ports</p>
+        <p>
+          {device.interfaces.some((port) => port.switching)
+            ? "802.1Q"
+            : "One VLAN"}{" "}
+          · {device.interfaces.length} ports
+        </p>
       ) : (
         device.interfaces.map((port) => (
           <p key={port.id} className="mono">

@@ -38,10 +38,24 @@ export function PacketInspector({ event }: { event: SimulationEvent }) {
         {ethernet ? (
           <PacketLayer
             title="Ethernet"
-            subtitle="Link layer · 14-byte header"
+            subtitle={
+              ethernet.vlanTag
+                ? "802.1Q · 18-byte header"
+                : "Link layer · 14-byte header"
+            }
             className="ethernet-layer"
             explanation="MAC addresses identify the sender and next receiver on this local link. A router builds a new frame for the next network."
             fields={[
+              ...(ethernet.vlanTag
+                ? [
+                    {
+                      label: "VLAN ID",
+                      value: ethernet.vlanTag,
+                      bits: 12,
+                      help: "An 802.1Q trunk carries this tag. Access ports send untagged frames to hosts.",
+                    },
+                  ]
+                : []),
               {
                 label: "Source MAC",
                 value: ethernet.sourceMac,
@@ -56,6 +70,13 @@ export function PacketInspector({ event }: { event: SimulationEvent }) {
               },
             ]}
             more={[
+              ...(ethernet.vlanTag
+                ? [
+                    { label: "TPID", value: "0x8100", bits: 16 },
+                    { label: "Priority (PCP)", value: 0, bits: 3 },
+                    { label: "Drop eligible (DEI)", value: 0, bits: 1 },
+                  ]
+                : []),
               {
                 label: "EtherType",
                 value: hex(ethernet.etherType) + (arp ? " · ARP" : " · IPv4"),
@@ -64,7 +85,11 @@ export function PacketInspector({ event }: { event: SimulationEvent }) {
               },
             ]}
             bytes={serializeEthernetHeader(ethernet)}
-            byteLabel="14 Ethernet II header bytes · destination, source, EtherType"
+            byteLabel={
+              ethernet.vlanTag
+                ? "18 Ethernet header bytes · destination, source, 802.1Q tag, EtherType"
+                : "14 Ethernet II header bytes · destination, source, EtherType"
+            }
           />
         ) : (
           <section

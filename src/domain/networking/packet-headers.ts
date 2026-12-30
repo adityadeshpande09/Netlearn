@@ -52,6 +52,9 @@ export function serializeEthernetHeader(header: EthernetIIHeader): number[] {
   return [
     ...macBytes(header.destinationMac),
     ...macBytes(header.sourceMac),
+    ...(header.vlanTag === undefined
+      ? []
+      : [0x81, 0x00, ...word(unsigned(header.vlanTag, 12, "VLAN ID"))]),
     ...word(header.etherType),
   ];
 }
@@ -173,7 +176,8 @@ export function createPacketHeaders({
           sourceMac: frame.sourceMac,
           destinationMac: frame.destinationMac,
           etherType: frame.payload === "arp" ? 0x0806 : 0x0800,
-          headerLength: 14,
+          headerLength: frame.vlanTag === undefined ? 14 : 18,
+          ...(frame.vlanTag !== undefined ? { vlanTag: frame.vlanTag } : {}),
         }
       : null,
     arp: frame?.payload === "arp" && arp ? { ...arp } : null,

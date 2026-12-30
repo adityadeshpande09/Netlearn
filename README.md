@@ -11,7 +11,8 @@ Investigate prepared networks, test repairs, and understand the packet-level evi
 - **Learn the foundations.** Nine lessons combine original explanations, diagrams, key terms, and retryable questions.
 - **Follow a packet.** Step through ARP, switching, and routing. Choose request-only or a complete ICMP echo exchange, including independent return-path routing. Inspect headers, hexadecimal bytes, TTL changes, and calculated checksums.
 - **Understand route selection.** Select a router to compare matching prefixes, next hops and interfaces. Try isolated overlapping-route examples and inspect the winning prefix in binary.
-- **Troubleshoot a network.** Work through six hands-on investigations: source/return gateways, subnet masks, missing static routes, unreachable next hops, and longest-prefix selection. Diagnose faults with `ip addr`, `ip route`, `ip neigh`, `ping`, and `traceroute`. Edit the permitted host settings or router static routes, compare local and remote paths, and verify complete echo exchanges. Cable, TTL, and return-path trace exercises remain available.
+- **Troubleshoot a network.** Work through nine hands-on investigations. Six cover host and routing faults including source/return gateways, subnet masks, missing static routes, unreachable next hops, and longest-prefix selection. Diagnose faults with `ip addr`, `ip route`, `ip neigh`, `ping`, and `traceroute`. Edit the permitted host settings or router static routes, compare local and remote paths, and verify complete echo exchanges. Three shorter trace exercises cover cables, TTL and return paths.
+- **Repair a switched network.** Investigations 07–09 cover a wrong access VLAN, an incomplete trunk list and a disabled interface. Compare switch outputs, inspect 802.1Q tags, and prove both VLANs work without leaking ARP broadcasts.
 - **Explore subnets.** Change an IPv4 prefix, inspect the binary boundary, compare address ranges, and split networks into smaller subnets.
 - **Keep your progress.** Guest completion stays in your browser. Optional Supabase accounts support email-code sign-in and synced lesson completion after setup.
 
@@ -104,7 +105,7 @@ The public site is hosted at **[netlearn-ad.vercel.app](https://netlearn-ad.verc
 
 `pnpm build` includes a configuration preflight: missing account settings select guest mode, while partial or invalid settings fail. After configuring Supabase, `pnpm check:deployment --require-accounts --online` performs read-only connection checks without printing keys. Real email delivery and account isolation still need separate verification.
 
-Google Fonts must be reachable during builds; visitors receive self-hosted font files. No analytics service is configured.
+Google Fonts must be reachable during builds; visitors receive self-hosted font files. [Optional Google Analytics](docs/analytics.md) is off until configured in production and accepted by the visitor.
 
 ## Teaching boundaries
 
@@ -114,6 +115,6 @@ The retired /playground URL redirects to Troubleshooting Labs. Existing browser-
 
 ## Next steps
 
-Next are accurate VLAN/trunk and interface-state scenarios, animated subnet splitting, and a guided Packet Journey. These are separate reviewable units, not current features. See the [professor-feedback plan](docs/professor-feedback-plan.md) for scope and commit boundaries. Account setup remains deferred.
+Next are animated subnet splitting and a guided Packet Journey. These are separate reviewable units, not current features. See the [professor-feedback plan](docs/professor-feedback-plan.md) for scope and commit boundaries. Account setup remains deferred.
 
 For code changes, follow [project conventions](AGENTS.md), keep simulation logic independent of the interface, and include relevant validation. Commit and release changes only after the owner's review.

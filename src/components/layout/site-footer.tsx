@@ -1,3 +1,4 @@
+import { AnalyticsChoice } from "./analytics-choice";
 import Link from "next/link";
 import { Network, ArrowUpRight } from "lucide-react";
 export function SiteFooter() {
@@ -12,6 +13,7 @@ export function SiteFooter() {
           Explore the learning path <ArrowUpRight size={15} />
         </Link>
       </div>
+      <AnalyticsChoice footer />
     </footer>
   );
 }

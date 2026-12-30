@@ -1,3 +1,4 @@
+import { describeMembership } from "@/domain/networking/switching";
 import { RouteSelection } from "./route-selection";
 import type { NetworkDevice, TableSnapshot } from "@/domain/networking/types";
 export function DeviceInspector({
@@ -9,6 +10,9 @@ export function DeviceInspector({
   tables: TableSnapshot;
   destination?: string;
 }) {
+  const vlanAware =
+    device.kind === "switch" &&
+    device.interfaces.some((port) => port.switching);
   const arp =
     (Object.hasOwn(tables.arp, device.id)
       ? tables.arp[device.id]
@@ -45,7 +49,9 @@ export function DeviceInspector({
             <tr>
               <th scope="col">Interface</th>
               <th scope="col">MAC address</th>
-              <th scope="col">IPv4 / prefix</th>
+              <th scope="col">
+                {vlanAware ? "Port configuration" : "IPv4 / prefix"}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -56,7 +62,10 @@ export function DeviceInspector({
                 <td className="mono">
                   {port.ipAddress
                     ? port.ipAddress + "/" + port.prefixLength
-                    : "Layer 2 only"}
+                    : vlanAware
+                      ? describeMembership(port) +
+                        (port.adminDown ? " · Admin down" : "")
+                      : "Layer 2 only"}
                 </td>
               </tr>
             ))}
@@ -83,20 +92,22 @@ export function DeviceInspector({
             <thead>
               <tr>
                 <th scope="col">Learned source MAC</th>
+                {vlanAware && <th scope="col">VLAN</th>}
                 <th scope="col">Port</th>
               </tr>
             </thead>
             <tbody>
               {mac.length ? (
                 mac.map((entry) => (
-                  <tr key={entry.macAddress}>
+                  <tr key={entry.macAddress + ":" + (entry.vlan ?? 1)}>
                     <td className="mono">{entry.macAddress}</td>
+                    {vlanAware && <td>{entry.vlan ?? 1}</td>}
                     <td>{portName(entry.interfaceId)}</td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={2}>
+                  <td colSpan={vlanAware ? 3 : 2}>
                     Empty. Send a frame to learn its source address.
                   </td>
                 </tr>

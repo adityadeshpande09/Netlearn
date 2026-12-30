@@ -181,3 +181,18 @@ flow. The virtualization diagram is server-rendered semantic HTML with responsiv
 CSS. It is explanatory, not an extension of the packet simulation engine.
 Guest progress retains version 1; account progress requires the additive
 `202611240001_virtualization_lesson.sql` constraint migration before release.
+
+## Switching investigations
+
+The presentation layer reads the same topology as the host terminal. The
+`switching.ts` module supplies link state for `ip addr` and switch diagnostics.
+Its `crossLink` function tests both ports and records the wire tag and the
+VLAN at either end. In `topology.ts`, `ethernetTree` uses this rule for both
+broadcast and unicast paths. The simulator scopes learned MAC addresses by
+VLAN and passes the wire tag to the header serializer and inspector.
+
+`switch-labs.ts` defines prepared networks, restricts edits to the exercise
+and derives switch command output from the applied topology. `verifySwitchLab`
+runs two complete echo exchanges and independently examines ARP flooding from
+every host. A missing IP route alone cannot prove broadcast isolation. React
+owns drafts, feedback and change history. Reset rebuilds the initial network.

@@ -119,7 +119,7 @@ configuration drafts, simulator-based round-trip/path verification and reset.
 It incorporates the previously uncommitted echo-exchange prerequisite and preserves
 the cable, TTL and return-path trace exercises. Workspace file sharing remains
 separate unfinished work. Four additional labs were authorized before review,
-including guarded router route forms. VLAN/trunk semantics, animated subnet partitions and guided journey segments follow.
+including guarded router route forms. The next unit adds three switching investigations with VLAN-aware forwarding and port state. Animated subnet partitions and guided journey segments follow.
 No account, dependency or hosting changes are included. Commit/push/deployment
 require a new explicit approval after the implementation report.
 

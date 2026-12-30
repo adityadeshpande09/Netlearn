@@ -144,11 +144,14 @@ function simulateLeg(
     device: NetworkDevice,
     interfaceId: string,
     address: string,
+    vlan: number,
   ) {
     const entries = mac.get(device.id) ?? [];
     mac.set(device.id, [
-      ...entries.filter((entry) => entry.macAddress !== address),
-      { macAddress: address, interfaceId },
+      ...entries.filter(
+        (entry) => entry.macAddress !== address || (entry.vlan ?? 1) !== vlan,
+      ),
+      { macAddress: address, interfaceId, ...(vlan !== 1 ? { vlan } : {}) },
     ]);
   }
   function rememberArp(
@@ -168,10 +171,17 @@ function simulateLeg(
   function traverse(hops: EthernetHop[], mode: "request" | "reply" | "data") {
     for (const hop of hops) {
       const target = deviceById(scenario, hop.to.deviceId)!;
+      if (frame) {
+        if (hop.tag === undefined) delete frame.vlanTag;
+        else frame.vlanTag = hop.tag;
+      }
       if (target.kind === "switch") {
-        learnMac(target, hop.to.interfaceId, frame!.sourceMac);
+        const vlan = hop.receivedVlan!;
+        learnMac(target, hop.to.interfaceId, frame!.sourceMac, vlan);
         const known = (mac.get(target.id) ?? []).find(
-          (entry) => entry.macAddress === frame!.destinationMac,
+          (entry) =>
+            entry.macAddress === frame!.destinationMac &&
+            (entry.vlan ?? 1) === vlan,
         );
         const flooding = mode === "request" || !known;
         emit(
@@ -180,14 +190,22 @@ function simulateLeg(
             : { type: "arp", phase: mode },
           target,
           target.name +
-            (flooding ? " floods the frame" : " forwards a known unicast"),
-          "It learns source MAC " +
+            (flooding ? " floods the frame" : " forwards a known unicast") +
+            (hop.tag !== undefined ? " · 802.1Q VLAN " + hop.tag : ""),
+          (hop.tag !== undefined
+            ? "The trunk carries an 802.1Q tag for VLAN " + vlan + ". "
+            : interfaceAt(scenario, hop.to)?.switching
+              ? "The access port assigns this untagged frame to VLAN " +
+                vlan +
+                ". "
+              : "") +
+            "It learns source MAC " +
             frame!.sourceMac +
             " on " +
             interfaceAt(scenario, hop.to)!.name +
             ". " +
             (flooding
-              ? "It floods to the other connected ports in this VLAN, excluding the incoming port. The broadcast reaches each connected branch of this local network."
+              ? "It floods only to other active ports that carry this VLAN. The incoming port is excluded."
               : "Its MAC table identifies the destination port; the IP packet is unchanged."),
           hop.linkId,
         );
@@ -371,7 +389,11 @@ function simulateLeg(
         "arp",
         "No device answers ARP for " +
           nextHopIp +
-          " on this local link. Check the cables, interface addresses, and gateway.",
+          (scenario.devices.some((device) =>
+            device.interfaces.some((port) => port.switching),
+          )
+            ? " on this local link. Compare access VLANs, both trunk lists and port state."
+            : " on this local link. Check the cables, interface addresses, and gateway."),
       );
     const target = deviceById(scenario, path.target.deviceId)!;
     const targetPort = interfaceAt(scenario, path.target)!;
@@ -404,9 +426,13 @@ function simulateLeg(
           ". The reply is sent back as a unicast frame.",
       );
       traverse(
-        [...path.hops]
-          .reverse()
-          .map((hop) => ({ from: hop.to, to: hop.from, linkId: hop.linkId })),
+        [...path.hops].reverse().map((hop) => ({
+          ...hop,
+          from: hop.to,
+          to: hop.from,
+          receivedVlan: hop.sentVlan,
+          sentVlan: hop.receivedVlan,
+        })),
         "reply",
       );
       rememberArp(current.id, outgoing, nextHopIp, targetPort.macAddress);

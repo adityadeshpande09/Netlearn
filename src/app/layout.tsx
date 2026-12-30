@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AnalyticsChoice } from "@/components/layout/analytics-choice";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { MotionProvider } from "@/components/motion/motion-provider";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <MotionProvider>
           <AccountSession />
           <SiteHeader />
+          <AnalyticsChoice />
           {children}
           <SiteFooter />
         </MotionProvider>

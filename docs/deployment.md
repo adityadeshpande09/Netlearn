@@ -118,7 +118,7 @@ For a failed frontend release, use the previous deployment rollback; do not
 reset the database.
 
 Google Fonts must be reachable during builds; visitors get self-hosted fonts.
-No analytics service is configured. Guest progress/playgrounds stay in the
+[Google Analytics](analytics.md) is optional and requires visitor opt-in. Guest progress/playgrounds stay in the
 browser; account authentication and lesson completion use Supabase.
 
 For a local preview: `pnpm build`, then

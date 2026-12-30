@@ -66,12 +66,21 @@ for resolving a next hop over the connected Ethernet network, and
 for TTL decrement, expiry, and checksum updates. A repair is successful only when
 the existing engine delivers the modeled request in the cable and TTL trace exercises.
 The return-path trace exercise also requires an echo reply.
-The six hands-on investigations additionally require the echo reply and the
+The six host and routing investigations additionally require the echo reply and the
 intended local/routed paths. Static-route, next-hop and overlapping-prefix examples
 follow [RFC 1812, section 5.2.4.3](https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.4.3):
 longest-prefix selection occurs before attempting next-hop delivery; ARP failure
 does not cause fallback to a less-specific route. The exercises do not claim to
 diagnose arbitrary real networks.
+
+### Switching exercises
+
+Access membership, allowed VLAN lists and the distinction between tagged
+and native traffic follow [Cisco's VLAN trunk guide](https://www.cisco.com/c/en/us/td/docs/switches/datacenter/nexus5000/sw/layer2/503_n1_1/b_Cisco_n5k_layer2_config_gd_rel_503_N1_1_chapter6.html).
+The wire display uses the [802.1Q four-byte tag](https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6000-series-switches/10599-88.html)
+with priority and DEI set to zero. See also [Linux bridge VLAN filtering](https://docs.kernel.org/networking/bridge.html).
+The two-switch examples use tagged-only trunks. The diagnostic tables and
+faults are original teaching examples, with simplified command output.
 
 ## ARP, ICMP, and subnetting lessons
 

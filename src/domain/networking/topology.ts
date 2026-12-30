@@ -1,3 +1,4 @@
+import { crossLink, validMembership } from "./switching";
 import { formatIpv4, networkNumber, parseIpv4, validPrefix } from "./ipv4";
 import type {
   Endpoint,
@@ -129,6 +130,16 @@ export function validateTopology(topology: NetworkTopology): string[] {
       )
         errors.push(device.name + " needs distinct unicast MAC addresses.");
       macs.add(mac);
+      if (
+        port.switching &&
+        (device.kind !== "switch" || !validMembership(port.switching))
+      )
+        errors.push(
+          device.name +
+            " · " +
+            port.name +
+            " needs valid, unique VLAN IDs from 1 to 4094 on a switch port.",
+        );
       if (device.kind === "switch") continue;
       const ip = parseIpv4(port.ipAddress ?? "");
       const prefix = port.prefixLength;
@@ -233,87 +244,68 @@ export interface EthernetHop {
   from: Endpoint;
   to: Endpoint;
   linkId: string;
+  tag: number | undefined;
+  sentVlan: number | undefined;
+  receivedVlan: number | undefined;
 }
 export interface EthernetPath {
   hops: EthernetHop[];
   target: Endpoint;
 }
+
+// ARP flooding and unicast reachability must use identical switch admission rules.
+// Validated topologies are loop-free, so each receiving port has a unique path.
+function ethernetTree(topology: NetworkTopology, start: Endpoint) {
+  const queue: { endpoint: Endpoint; path: EthernetHop[] }[] = [
+    { endpoint: start, path: [] },
+  ];
+  const seen = new Set<string>();
+  const hops: EthernetHop[] = [];
+  const paths = new Map<string, EthernetPath>();
+  while (queue.length) {
+    const { endpoint, path } = queue.shift()!;
+    const device = deviceById(topology, endpoint.deviceId);
+    if (!device || (path.length && device.kind !== "switch")) continue;
+    const vlan = path.at(-1)?.receivedVlan;
+    for (const link of topology.links) {
+      if (seen.has(link.id)) continue;
+      const from =
+        link.source.deviceId === device.id ? link.source : link.target;
+      const to = from === link.source ? link.target : link.source;
+      if (
+        from.deviceId !== device.id ||
+        (device.kind !== "switch" && from.interfaceId !== endpoint.interfaceId)
+      )
+        continue;
+      seen.add(link.id);
+      const receiver = deviceById(topology, to.deviceId);
+      const out = interfaceAt(topology, from);
+      const input = interfaceAt(topology, to);
+      if (!receiver || !out || !input) continue;
+      const delivery = crossLink(device, out, vlan, receiver, input);
+      if (!delivery) continue;
+      const hop = { from, to, linkId: link.id, ...delivery };
+      hops.push(hop);
+      const next = [...path, hop];
+      if (receiver.kind === "switch") queue.push({ endpoint: to, path: next });
+      else if (input.ipAddress)
+        paths.set(input.ipAddress, { hops: next, target: to });
+    }
+  }
+  return { hops, paths };
+}
+
 export function findEthernetPath(
   topology: NetworkTopology,
   start: Endpoint,
   targetIp: string,
 ): EthernetPath | null {
-  const queue: { endpoint: Endpoint; hops: EthernetHop[] }[] = [
-    { endpoint: start, hops: [] },
-  ];
-  const visited = new Set<string>();
-  while (queue.length) {
-    const current = queue.shift()!;
-    const device = deviceById(topology, current.endpoint.deviceId);
-    if (!device) continue;
-    const key =
-      device.kind === "switch" ? device.id : endpointKey(current.endpoint);
-    if (visited.has(key)) continue;
-    visited.add(key);
-    if (
-      current.hops.length &&
-      interfaceAt(topology, current.endpoint)?.ipAddress === targetIp
-    )
-      return { hops: current.hops, target: current.endpoint };
-    if (current.hops.length && device.kind !== "switch") continue;
-    for (const link of topology.links) {
-      for (const [from, to] of [
-        [link.source, link.target],
-        [link.target, link.source],
-      ] as const) {
-        if (
-          from.deviceId !== device.id ||
-          (device.kind !== "switch" &&
-            from.interfaceId !== current.endpoint.interfaceId)
-        )
-          continue;
-        queue.push({
-          endpoint: to,
-          hops: [...current.hops, { from, to, linkId: link.id }],
-        });
-      }
-    }
-  }
-  return null;
+  return ethernetTree(topology, start).paths.get(targetIp) ?? null;
 }
 
 export function broadcastHops(
   topology: NetworkTopology,
   start: Endpoint,
 ): EthernetHop[] {
-  const queue: Endpoint[] = [start];
-  const visitedLinks = new Set<string>();
-  const visitedSwitches = new Set<string>();
-  const hops: EthernetHop[] = [];
-  while (queue.length) {
-    const endpoint = queue.shift()!;
-    const device = deviceById(topology, endpoint.deviceId)!;
-    if (device.kind === "switch") {
-      if (visitedSwitches.has(device.id)) continue;
-      visitedSwitches.add(device.id);
-    } else if (endpointKey(endpoint) !== endpointKey(start)) continue;
-    for (const link of topology.links) {
-      if (visitedLinks.has(link.id)) continue;
-      for (const [from, to] of [
-        [link.source, link.target],
-        [link.target, link.source],
-      ] as const) {
-        if (
-          from.deviceId !== device.id ||
-          (device.kind !== "switch" &&
-            from.interfaceId !== endpoint.interfaceId)
-        )
-          continue;
-        visitedLinks.add(link.id);
-        hops.push({ from, to, linkId: link.id });
-        queue.push(to);
-      }
-    }
-  }
-  return hops;
+  return ethernetTree(topology, start).hops;
 }

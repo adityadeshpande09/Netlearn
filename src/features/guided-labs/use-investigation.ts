@@ -1,3 +1,4 @@
+import { labChecked } from "@/lib/analytics";
 import { useState } from "react";
 import type { InvestigationLab } from "@/content/investigation-labs";
 import {
@@ -121,7 +122,12 @@ export function useInvestigation(lab: InvestigationLab) {
   }
   function verify() {
     if (dirty) return;
-    setChecks(verifyInvestigation(lab, topology));
+    const results = verifyInvestigation(lab, topology);
+    setChecks(results);
+    labChecked(
+      lab.id,
+      results.every((check) => check.passed),
+    );
     setAttempts((count) => count + 1);
     setNotice("");
   }

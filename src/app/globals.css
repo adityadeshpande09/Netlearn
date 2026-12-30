@@ -201,7 +201,7 @@ svg {
   gap: 0.5rem;
   font-size: 1.375rem;
   font-weight: 730;
-  letter-spacing: -0.055em;
+  letter-spacing: normal;
   white-space: nowrap;
 }
 .brand-period {
